@@ -44,6 +44,29 @@ class TestEfficiencyPatternTests(unittest.TestCase):
                 rel,
             )
 
+    def test_full_suite_runner_choice_reaches_work_instructions(self):
+        pattern = self.read("patterns/test-efficiency-and-verification-budget.md")
+        runner_policy = pattern.split("#### Choose the runner before launching a full suite", 1)[1]
+        runner_policy = runner_policy.split("### 4. Mutation testing", 1)[0]
+        for requirement in (
+            "existing hosted CI",
+            "exact candidate",
+            "without starting a duplicate local run",
+            "does not verify uncommitted edits",
+            "visibility, data-handling, spending",
+            "Check for active heavy verification",
+            "supported worker limit",
+        ):
+            self.assertIn(requirement, runner_policy)
+        bootstrap = self.read("templates/AGENTS-UNIVERSAL-BOOTSTRAP.md")
+        self.assertIn("Use existing authorized hosted CI for full suites", bootstrap)
+        for path in ("templates/CODEX-TASK.md", "templates/EXEC-PLAN.md"):
+            with self.subTest(path=path):
+                projection = self.read(path).lower()
+                self.assertIn("full-suite runner and evidence", projection)
+                self.assertIn("overlap check", projection)
+                self.assertIn("worker limit", projection)
+
     def test_missing_project_observer_cannot_silently_disable_telemetry(self):
         pattern = self.read("patterns/test-efficiency-and-verification-budget.md").lower()
         agents = self.read("AGENTS.md").lower()

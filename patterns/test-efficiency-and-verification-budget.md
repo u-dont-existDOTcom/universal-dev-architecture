@@ -8,7 +8,7 @@ Current universal pattern.
 
 Preserve regression confidence without letting an autonomous coding agent spend large fractions of task wall time repeatedly proving facts that have not changed.
 
-This pattern governs **when** to run focused, affected, full, and mutation tests; how to measure their cost; and when a repeated green result is redundant. It does not weaken repository-declared completion gates. It changes the execution schedule so expensive evidence is gathered at the point where it can change a decision.
+This pattern governs when and where to run focused, affected, full, and mutation tests, how to measure their cost, and when a repeated green result is redundant. Repository-declared completion gates still apply.
 
 ## Independent conception snapshot
 
@@ -116,6 +116,12 @@ Valid default triggers are:
 
 After a full suite fails, reproduce and fix with focused/affected tests first. Re-run the full suite when the repository state has materially changed enough to justify re-validating the checkpoint.
 
+#### Choose the runner before launching a full suite
+
+1. **Use existing hosted CI for full verification when it fits.** Check whether the project already has an authorized hosted job that runs the required checks on the exact candidate with the required environment and inputs. Use the normal branch or pull request workflow when authorized. Record the run, candidate revision (and tested merge revision when applicable), and observed result. If an equivalent run is queued or running, follow it to a result without starting a duplicate local run. A passing run on the base branch does not verify uncommitted edits or a different candidate. Count a hosted result only after the required checks actually ran and passed.
+2. **Respect where the inputs may go.** Follow the project's visibility, data-handling, spending, and test-before-publication requirements. A remote job needs authorized access to every input it requires. Use an existing authorized private runner for private work when it can run the same checks. Otherwise use bounded local execution when needed.
+3. **Bound local full runs.** When a full suite needs the local machine, record why. Check for active heavy verification on that machine and coordinate or wait for a slot on a constrained workstation. Use the project's supported worker limit to fit available CPU, memory, and disk capacity. Keep other sessions' active work intact and use focused checks for quick feedback when possible.
+
 ### 4. Mutation testing — specialist gate
 
 Mutation testing is **not** an autonomous inner-loop default and must not be inferred merely because ordinary tests are green.
@@ -180,7 +186,7 @@ python3 scripts/test_efficiency.py summary --task-id <TASK>
 
 For mutation testing, add `--mutation-trigger <TRIGGER>`.
 
-The reference implementation stores telemetry under `.git/codex-test-efficiency/` by default so measurement does not dirty the worktree.
+The reference implementation stores telemetry under `.git/codex-test-efficiency/` by default so measurement does not dirty the worktree. For hosted runs, use the CI system's result and timing as evidence. Record hosted duration separately from local test time so their overlap is visible. The local observer does not require a duplicate test run.
 
 ## Required measurements
 
@@ -270,3 +276,5 @@ If the active project does not already contain an equivalent observer, do not si
 Before choosing which tests to run, load the inner-loop, full-suite checkpoint, redundant-rerun, and mutation-trigger rules: `patterns/test-efficiency-and-verification-budget.md` → **Compact rules moved from root `AGENTS.md`**.
 
 Required repository-declared completion/CI gates still run at their proper checkpoint. Test-efficiency optimization changes scheduling and selection, not the required confidence boundary.
+
+For full suites, use existing authorized hosted CI that covers the exact candidate and required checks. When a local full run is necessary, check for overlapping jobs and limit workers to fit the machine.

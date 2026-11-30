@@ -172,6 +172,7 @@ Re-run objective reconciliation after:
 - Affected test/check or selection mechanism: `<COMMAND / TOOL / NOT APPLICABLE>`
 - Full test/check: `<COMMAND>`
 - Full-suite checkpoint trigger(s): `<baseline / integration-boundary / high-risk-change / pre-commit / pre-pr / pre-handoff / release-gate / ci / owner-request>`
+- Full-suite runner and evidence: `<AUTHORIZED HOSTED CI: REQUIRED CHECKS + CANDIDATE REVISION + RUN RESULT / LOCAL: REASON + OVERLAP CHECK + WORKER LIMIT>`
 - Mutation testing: `<NOT APPLICABLE OR COMMAND + EXPLICIT TRIGGER>`
 - Test-efficiency telemetry: `<scripts/test_efficiency.py / PROJECT-NATIVE EQUIVALENT / NOT APPLICABLE>`
 - Test-efficiency observer acquisition if absent: `<VENDOR CURRENT CANONICAL OBSERVER / RUN CANONICAL OBSERVER WITH --root <PROJECT> / VERIFIED PROJECT-NATIVE EQUIVALENT>`
@@ -183,7 +184,7 @@ Re-run objective reconciliation after:
 - Owner-outcome evidence: `<EXACT OUTCOME-SPECIFIC EVIDENCE, TARGET, AND CANDIDATE/HASH BINDING>`
 - Repository audit: `<COMMAND>`
 
-For non-trivial software testing, start telemetry before substantive implementation. Use focused/affected tests in the inner loop, full suites at explicit checkpoints, and mutation testing only under an explicit specialist trigger. Do not repeat an unchanged green full or mutation suite without a recorded material reason. If the project lacks the observer, vendor/run the current canonical observer or use a verified equivalent; a missing local observer is not a valid reason to mark telemetry not applicable. Follow `patterns/test-efficiency-and-verification-budget.md`.
+For non-trivial software testing, start telemetry before substantive implementation. Use focused/affected tests in the inner loop and existing authorized hosted CI for equivalent full-suite checkpoints. Bound necessary local full runs. Mutation testing requires an explicit specialist trigger. Do not repeat an unchanged green full or mutation suite without a recorded material reason. If the project lacks the observer, vendor/run the current canonical observer or use a verified equivalent; a missing local observer is not a valid reason to mark telemetry not applicable. Follow `patterns/test-efficiency-and-verification-budget.md`.
 
 ## Research/AskRigor assurance planes
 
