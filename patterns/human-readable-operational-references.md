@@ -49,7 +49,8 @@ An interactive HTML file or page that the owner will open from a chat is tested 
 
 1. every button that starts or completes something does it from its own click handler, never only from a form's `submit`;
 2. storage reads and writes are wrapped so the page still works without them, and nothing depends on a browser dialog;
-3. a browser opens the file inside a frame sandboxed with `allow-scripts` and nothing else, and plays it through the first full step of what it is for: a game's first card, a form's submission, a tool's first result.
+3. a browser opens the file inside a frame sandboxed with `allow-scripts` and nothing else, and plays it through the first full step of what it is for: a game's first card, a form's submission, a tool's first result;
+4. any step the owner must complete that such a frame blocks, such as downloading or exporting his answers, is tested on the route he will use, and where the chat's frame blocks it, he gets a verified way to open the file outside the chat.
 
 Origin: **OWNER** report, 2026-11-25, and his request of 2026-11-27 to add this rule here (`docs/requirements/2026-11-27-card-game-lessons.owner-requirement.json`). Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT): a card game's start button did nothing on the owner's phone when he opened the HTML file from a chat, after every one of its checks had opened it as a page of its own; the game's next version started the game from the tap, and its browser check now plays the game inside such a frame.
 
