@@ -2,6 +2,8 @@
 major issues passes (owner rule, 2026-12-01); routed and recorded."""
 import json
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -152,7 +154,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
 
     def test_no_major_issues_rule_is_routed_and_recorded(self):
         line = index_line()[1]
-        for phrase in ("and when a Codex review of one comes back:",
+        for phrase in ("or when a Codex review of one comes back:",
                        "owner rule: for his pull requests reviewed by Codex (hosted, or run locally on the exact head when the hosted one is out of quota), unless he or the project declared a stricter gate, a Codex review of the exact latest head with no major issues (no P0 or P1) passes",
                        "with green checks the lane merges without asking him",
                        "fixes before merging only small findings that are real defects and quick to fix (one more review, no further rounds)",
@@ -194,8 +196,24 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         record = next(r for r in records if r["rule_id"] == "uda.review.cycle-escalation")
         evidence = record["obligations"][0]["acceptance_evidence"]
         self.assertIn("Owner rule (patterns/short-lived-pull-requests.md, rule 6)", evidence)
-        self.assertIn("the counts and IDs are still recorded, no further round is spent, no owner question is put", evidence)
+        self.assertIn("the counts and IDs are still recorded, no owner question is put, and the pull request merges; the only further round is rule 6's one review of a quick fix.", evidence)
         self.assertIn("Every completed cycle records counts and item IDs.", evidence)
+
+    def test_the_convergence_rule_and_its_compiled_contract_carry_the_exception(self):
+        clause = ("Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues "
+                  "(`patterns/short-lived-pull-requests.md`, rule 6), a round that passes that gate with every other merge gate is not a stall: "
+                  "record its counts and item IDs, and merge without an owner question.")
+        self.assertEqual(1, read("patterns/convergent-review-acceptance-gates.md").count(clause))
+        task = ROOT / "tests/fixtures/review-merge-slice/uda.review.cycle-escalation/task.json"
+        result = subprocess.run([sys.executable, "scripts/uda_rule_graph.py", "compile", "--task", str(task), "--mode", "graph"],
+                                cwd=ROOT, capture_output=True, text=True)
+        # Exit 3 marks the synthetic task's contract as not usable; the contract is printed either way.
+        self.assertIn(result.returncode, (0, 3), result.stderr)
+        contract = json.loads(result.stdout)
+        rendered = json.dumps(contract)
+        self.assertIn("record its counts and item IDs, and merge without an owner question.", rendered)
+        self.assertIn("a round that passes it with every other merge gate is recorded and merged without an owner question", rendered)
+        self.assertIn("Persist findings and IDs after every cycle", rendered)
 
     def test_the_reviewed_example_is_labeled(self):
         example = section(self.pattern, "Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT)")
