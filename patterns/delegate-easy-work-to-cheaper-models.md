@@ -31,7 +31,7 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
    - a cheaper model can do the piece from a short brief with a clear acceptance check;
    - the piece needs little judgment, or the judgment is already made and written into the brief;
    - the piece would use much more top-tier allowance than writing the brief and checking the result.
-   Before Chat delegates any piece to Work/Codex, apply the current-turn direct-capability preflight in `patterns/chat-work-execution-routing-threshold.md` for that bounded action. If Chat can reliably execute it with its authorized tools, keep it in Chat even when delegation would save allowance.
+   Before Chat delegates any piece to Work/Codex, apply the current-turn direct-capability preflight in `patterns/chat-work-execution-routing-threshold.md` for that bounded action. If Chat can reliably execute it with its authorized tools, keep it in Chat even when delegation would save allowance. Before Claude delegates to Work/Codex, apply the same pattern's **Before Claude delegates to Work or Codex** section at dispatch.
 3. **Keep it when continuing is cheaper.** Keep a piece when:
    - the context is already loaded and the change is small;
    - judgment and execution are interleaved, as in hard debugging or design exploration;

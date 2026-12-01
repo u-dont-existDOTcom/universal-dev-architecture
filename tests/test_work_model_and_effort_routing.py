@@ -182,6 +182,27 @@ class WorkModelAndEffortRoutingTests(unittest.TestCase):
         self.assertIn("trial hypothesis", self.pattern)
         self.assertIn("Official and community model behavior can change", self.pattern)
 
+    def test_task_fit_calibration_does_not_conflate_workflow_scores_or_versions(self) -> None:
+        self.assertIn("## Task-fit evaluation by model and surface\n", self.pattern)
+        section = self.pattern.split("## Task-fit evaluation by model and surface\n")[1].split("\n## ")[0]
+        normalized = " ".join(section.split())
+        for phrase in (
+            "task success and boundary adherence separately",
+            "requested and observed model, version, effort, and surface",
+            "evaluation-only",
+            "credible, version-specific reports or tests",
+            "prioritize retesting the affected task types",
+            "untested or unknown",
+            "Broader retests remain permitted",
+            "never changes routing automatically",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, normalized)
+        tracking_rules = " ".join(self.results["trackingRules"])
+        self.assertIn("prioritize affected task types", tracking_rules)
+        self.assertIn("untested or unknown", tracking_rules)
+        self.assertIn("broader retests are permitted", tracking_rules)
+
     def test_earlier_owner_amendment_keeps_its_original_words_and_baseline(self) -> None:
         self.assertEqual(self.amendment["amends"], str(OWNER_REQUIREMENT.relative_to(ROOT)))
         self.assertEqual(self.amendment["requirement_id"], "REQ-GPT-6-SOL-WORK-DEFAULT-20260928")

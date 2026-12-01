@@ -1,7 +1,7 @@
 {
   "catalog_sha256": "1b0ed61674b2a7eb44982be6f6292d2db2bd64c9226cca192b1b94bab2f7c85c",
   "compiler_sha256": "7ea7e14d49c8e2d10a5c015119a71b4457392fb6090a30f4cb38c9777be10509",
-  "content_sha256": "a3a54ad3a1d4d86dc9c9bc2925b3ed5d36a727f6eb5b7470a9968cf497f2cac3",
+  "content_sha256": "0de7a4a720738d65a96a1e173a4f77fb4fbc8eec1ff657a44ad12d9bdc37c512",
   "entries": [
     {
       "extracted_sha256": "484176b3cf4d591458a300525ec7c0d34177dc35fa0e8b954b0be08f1347e49a",
@@ -42,9 +42,9 @@
     {
       "extracted_sha256": "fcbf8b266bcb6900d3f644ca975a17713427c5c35f2ea956eacb941f3367a666",
       "extracted_utf8_bytes": 962,
-      "git_blob_sha1": "ee38450168f86b4dd6b621d9a49e9bd6a34295e5",
+      "git_blob_sha1": "e44e93833216da1f9e26b8fab9ceb431cfdf1204",
       "path": "patterns/chat-work-execution-routing-threshold.md",
-      "repository_revision": "BLOB:ee38450168f86b4dd6b621d9a49e9bd6a34295e5",
+      "repository_revision": "BLOB:e44e93833216da1f9e26b8fab9ceb431cfdf1204",
       "rule_id": "uda.chat-work.execution-separation",
       "selectors": [
         {

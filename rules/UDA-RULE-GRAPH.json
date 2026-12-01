@@ -126,6 +126,7 @@
       "status": "active",
       "trigger": "A reasoning-heavy conclusion would be costly or hard to undo if wrong and cannot be settled by tests, computation, or sources.",
       "requires": [
+        "chat-work-execution-routing-threshold",
         "development-assurance-lanes",
         "independent-evaluation-separation"
       ],
@@ -223,7 +224,7 @@
       "rule_id": "chat-work-execution-routing-threshold",
       "canonical_path": "patterns/chat-work-execution-routing-threshold.md",
       "status": "active",
-      "trigger": "A task may need routing between Chat reasoning and native Work/Codex execution.",
+      "trigger": "ChatGPT Chat or Claude may delegate a bounded task to native Work/Codex execution.",
       "requires": [],
       "inherits": [],
       "supersedes": [],
@@ -257,7 +258,7 @@
       "rule_id": "work-model-and-effort-routing",
       "canonical_path": "patterns/work-model-and-effort-routing.md",
       "status": "active",
-      "trigger": "Chat has admitted a Work task and must select the minimum-sufficient model/effort tier.",
+      "trigger": "An admitted Work task needs a minimum-sufficient model/effort tier, or a versioned workflow needs task-fit evaluation or a targeted retest.",
       "requires": [
         "chat-work-execution-routing-threshold"
       ],

@@ -42,6 +42,26 @@ The Chat/Work split in this pattern is for OpenAI surfaces, where Work/Codex is 
 - Owner-only decisions stay with the owner: spending beyond an existing allowance, merges and deployments a project gates, account and credential changes, external publication, and whatever a project reserves for owner judgment.
 - Where a check calls for another model family (`patterns/cross-family-reasoning-check.md`), the session still runs it.
 
+### Before Claude delegates to Work or Codex
+
+The execution boundary applies to the recipient even when Claude sends the assignment.
+Claude settles the substantive questions within its authority before dispatch.
+Keep research planning, evidence strength, scientific truth, conflicting interpretations,
+and judgments about answer equivalence or differing conclusions with the reasoning session.
+A request to summarize, review, or format still requires reasoning when it asks Work to
+make one of those judgments. The same requirement to settle meaning applies before ChatGPT
+Chat delegates execution.
+
+Give Work the exact inputs, permitted operations, settled semantic decisions, expected
+outputs, and acceptance checks. Suitable work includes retrieving identified records,
+extracting named passages without deciding their significance, applying bounded edits,
+and running specified tests. Preserve scope, evidence limits, and owner-only decisions.
+
+If evidence is missing or an unresolved judgment emerges, Work returns that part to the
+specifying reasoning session with the facts it gathered. Independent bounded work
+continues. Claude checks its delegate's results against the specified evidence and
+acceptance checks, and retains responsibility for any conclusions it uses.
+
 ### Provider-native subscription CLI before metered model API/gateway
 
 When Chat needs a bounded external-model inference, evaluator, critic, or comparison and the exact required model/capability is available through an **already-authenticated provider-native local subscription CLI**, prefer that CLI before spending metered API/gateway credits.

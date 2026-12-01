@@ -1685,7 +1685,7 @@
       "behavioral": true,
       "activation_route": {
         "kind": "INDEX_TRIGGER",
-        "detail": "When deciding whether Chat can perform an action directly or should hand bounded execution to Work/Codex"
+        "detail": "Before ChatGPT Chat or Claude delegates to Work/Codex"
       },
       "actors": [
         "chat",
@@ -1762,7 +1762,7 @@
           "class": "ADMISSION"
         }
       ],
-      "legacy_remainder": "Only uda.chat-work.execution-separation is currently source-bound and compiled from this file. It covers reasoning retained in Chat at work_handoff; the checker now accepts exact-candidate semantic receipts for that slice, with UNKNOWN when no matching receipt is present. Direct-tool discovery, exact provider/credential route, Claude exception, lineage/backlink, Work effort preflight, visible native surface, continuation recovery and other due boundaries remain prose-routed.",
+      "legacy_remainder": "Only uda.chat-work.execution-separation is currently source-bound and compiled from this file. It covers reasoning retained in Chat at work_handoff; the checker now accepts exact-candidate semantic receipts for that slice, with UNKNOWN when no matching receipt is present. Direct-tool discovery, exact provider/credential route, Claude's own reasoning and outbound dispatch, lineage/backlink, Work effort preflight, visible native surface, continuation recovery and other due boundaries remain prose-routed.",
       "review_notes": "Graph registration and source-bound metadata are evidenced; compiled obligations are not a semantic PASS. Source scopes OpenAI separation while Claude both reasons and executes. Owner URLs and visible Work identity remain distinct from task names. Admission evidence checks fail-closed UNKNOWN and receipt binding, not semantic truth or complete source coverage.",
       "migration": {
         "priority": "P1",
@@ -3587,7 +3587,7 @@
       "behavioral": true,
       "activation_route": {
         "kind": "INDEX_TRIGGER",
-        "detail": "owner rule: when reasoning is heavy"
+        "detail": "owner rule: when a costly reasoning conclusion cannot be settled by tests, computation, or sources"
       },
       "actors": [
         "reasoning supervisor",

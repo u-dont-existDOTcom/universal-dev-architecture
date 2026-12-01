@@ -41,6 +41,24 @@ class CrossFamilyReasoningCheckTests(unittest.TestCase):
         self.assertIn("GPT-5.6", producer)
         self.assertIn("Claude Opus 5.5 at effort `max`", reviewer)
 
+    def test_claude_semantic_review_requires_an_observed_reasoning_chat(self) -> None:
+        text = PATTERN.read_text(encoding="utf-8")
+        reviewer = next(line for line in text.splitlines() if line.startswith("| Claude ("))
+        self.assertIn("verified, authorized ChatGPT reasoning Chat", reviewer)
+        self.assertNotIn("work-model-and-effort-routing.md", reviewer)
+        self.assertIn("A Work/Codex or unidentified GPT route cannot satisfy this semantic check", text)
+        consultation = (ROOT / "patterns" / "agent-to-agent-consultation.md").read_text(encoding="utf-8")
+        route = consultation.split("## Route\n", 1)[1].split("\n## Bounds", 1)[0]
+        self.assertIn("| Claude | ChatGPT reasoning Chat |", route)
+        self.assertIn("authorized browser", route)
+        self.assertIn("requested and observed model, effort, and surface", route)
+        self.assertIn("A Codex consultation gives advice or read-only evidence about its own runtime", route)
+        self.assertIn("use the model and effort the question needs", route)
+        self.assertIn("Report an unidentified route as unknown", consultation)
+        index = (ROOT / "LESSON-INDEX.md").read_text(encoding="utf-8")
+        entry = next(line for line in index.splitlines() if "patterns/cross-family-reasoning-check.md" in line)
+        self.assertIn("instead of a same-family substitute", entry)
+
     def test_trigger_is_scoped_and_bounded_for_cost(self) -> None:
         text = PATTERN.read_text(encoding="utf-8")
         for phrase in (
