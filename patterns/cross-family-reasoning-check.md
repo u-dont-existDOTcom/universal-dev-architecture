@@ -40,9 +40,9 @@ Use the **other model family's current top reasoning setting**. The role is cano
 | Producer family | Reviewer (current binding) |
 |---|---|
 | GPT (any GPT model, including GPT-5.6 and GPT-6) | Claude Opus 5.5 at effort `max` (Claude Code `--effort max`) |
-| Claude (any Claude model) | GPT-6.1 Sol at Extra High (XHigh), or GPT-6 Sol at Extra High where 6.1 is not offered, in an authorized ChatGPT reasoning Chat |
+| Claude (any Claude model) | GPT-6.1 Sol at Extra High (XHigh), or GPT-6 Sol at Extra High where 6.1 is not offered, in a verified, authorized ChatGPT reasoning Chat |
 
-- Route the check through an already-authorized subscription route for the reviewer family. Use the Claude Code provider route for Opus or the verified ChatGPT reasoning Chat surface for Sol. A Work/Codex or unidentified GPT route cannot satisfy this semantic check, even at the same requested model and effort. If the required reasoning route is unavailable, apply the unavailable path below. This adds no API-key fallback, no new account, and no spending authority.
+- Use the Claude Code route for Opus or the verified, authorized ChatGPT reasoning Chat route for Sol. Follow the bindings and receipt procedure in [Agent-to-agent consultation](agent-to-agent-consultation.md#route). A Work/Codex or unidentified GPT route cannot satisfy this semantic check, even at the same requested model and effort. If the required reasoning route is unavailable, apply the unavailable path below. This adds no API-key fallback, no new account, and no spending authority.
 - A usable route is not permission to disclose the packet. Send evidence to the other provider only when that exact provider/data boundary is already authorized for this material, and minimize or redact first: never credentials or secrets, and no private health data, personal data, incident evidence, or confidential source beyond what that boundary allows. If the needed evidence cannot cross the boundary, treat the reviewer as unavailable (below).
 - A same-family model, a lower effort, or a fresh context of the producing model is **not** a cross-family check. Never present one as a cross-family check.
 - For an independent Claude Code check, use the neutral-workspace and `--safe-mode` invocation in `patterns/agent-to-agent-consultation.md` → **Route** so project memory cannot prime the blind pass.

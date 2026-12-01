@@ -222,10 +222,12 @@ public or synthetic cases and keep private prompts, evidence and account details
 record. Do not infer how a new Chat, Work, Claude or consulted GPT configuration will perform
 from a shared model label.
 
-When a new version is available, retest only the affected task types if credible,
+For a new version, prioritize retesting the affected task types when credible,
 version-specific reports or tests give reason to expect a change for that configuration.
-Match against the earlier cases where feasible, retain earlier results, and record the new
-evidence and any proposed change. A benchmark result never changes routing automatically.
+Mark task types without new evidence as untested or unknown for that configuration.
+Broader retests remain permitted. Match against the earlier cases where feasible, retain
+earlier results under their measured configuration, and record the new evidence and
+any proposed change. A benchmark result never changes routing automatically.
 
 ## Rationale and evidence limits
 

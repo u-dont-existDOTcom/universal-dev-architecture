@@ -41,7 +41,7 @@
     "Scope, stop-condition, or consequential-adjacent-action violations count as endpoint failures even when other implementation work succeeds.",
     "Do not duplicate otherwise unnecessary tasks solely to fill the telemetry window.",
     "The 2026-10-08 review date and 10-task early-review trigger count active Sol genuinely difficult baseline tasks, including GPT-6 Sol availability fallbacks; report exact model-version counts separately.",
-    "Task-fit retests cover only affected task types when credible evidence points to a change in the new configuration. See Task-fit evaluation by model and surface in the policy."
+    "Task-fit retests prioritize affected task types when credible evidence points to a change in the new configuration, and broader retests are permitted. Mark task types without new evidence as untested or unknown for that configuration. Keep earlier results with their measured configuration. See Task-fit evaluation by model and surface in the policy."
   ],
   "historicalObservations": [
     {

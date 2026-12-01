@@ -191,12 +191,17 @@ class WorkModelAndEffortRoutingTests(unittest.TestCase):
             "requested and observed model, version, effort, and surface",
             "evaluation-only",
             "credible, version-specific reports or tests",
-            "retest only the affected task types",
+            "prioritize retesting the affected task types",
+            "untested or unknown",
+            "Broader retests remain permitted",
             "never changes routing automatically",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, normalized)
-        self.assertIn("Task-fit retests cover only affected task types", " ".join(self.results["trackingRules"]))
+        tracking_rules = " ".join(self.results["trackingRules"])
+        self.assertIn("prioritize affected task types", tracking_rules)
+        self.assertIn("untested or unknown", tracking_rules)
+        self.assertIn("broader retests are permitted", tracking_rules)
 
     def test_earlier_owner_amendment_keeps_its_original_words_and_baseline(self) -> None:
         self.assertEqual(self.amendment["amends"], str(OWNER_REQUIREMENT.relative_to(ROOT)))
