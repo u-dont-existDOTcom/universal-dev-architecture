@@ -14,7 +14,7 @@
     "Small findings (P2 and below) do not block the merge and are not a question for the owner. Before merging, the lane fixes a small finding only when it is a real defect and quick to fix; that fix gets one more review, and small findings from that review go to the follow-up, not into another round.",
     "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason; a small finding recorded with its outcome counts as answered, not open. A follow-up is reviewed and merged by the same rule.",
     "A major finding (P0 or P1) or a failing check still blocks the merge until it is fixed.",
-    "The owner is asked only about a real tradeoff, a merge the agent cannot make (such as a safety-layer refusal), or his explicit hold; a reviewer that keeps finding new small notes is not a reason to ask him."
+    "The owner is asked only about a real tradeoff, a merge the agent cannot make (such as a safety-layer refusal), or his explicit hold. Where this threshold is the gate and every other merge gate passes, a reviewer that keeps finding new small notes is not a reason to ask him: such a round has passed its gate, so the cycle-escalation obligation of patterns/convergent-review-acceptance-gates.md (uda.review.cycle-escalation, which allows a reason-bound not-applicable receipt) is recorded as not applicable with that reason."
   ],
   "basis": [
     "The owner's statements above.",

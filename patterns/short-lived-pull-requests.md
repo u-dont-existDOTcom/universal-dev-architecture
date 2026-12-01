@@ -26,7 +26,7 @@ There are three causes, and automation fixes one of them:
    - Before merging, the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix. A fix changes the head, so it gets one more review, and small findings from that review go to the follow-up, not into another round.
    - Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason. A small finding recorded with its outcome counts as answered, not open. A follow-up is reviewed and merged by this same rule.
    - A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.
-   - He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold. A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward, and the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.
+   - He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold. Where this rule's threshold is the gate and every other merge gate passes, a reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward. Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: that rule's escalation is recorded as not applicable, with this reason, and no owner question is asked.
 
 ## What GitHub offers
 

@@ -56,7 +56,8 @@ RULE_PHRASES = (
     "A follow-up is reviewed and merged by this same rule.",
     "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
     "He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
-    "A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward, and the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.",
+    "Where this rule's threshold is the gate and every other merge gate passes, a reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
+    "Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: that rule's escalation is recorded as not applicable, with this reason, and no owner question is asked.",
 )
 
 
@@ -178,8 +179,10 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         for phrase in ("For this repository's owner's pull requests reviewed by Codex", "never the author's own model session",
                        "a Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review",
                        "unless he or the project declared a stricter gate for that repository", "does not ask the owner",
+                       "when the hosted reviewer is out of quota", "with its outcome: fixed in a follow-up pull request, or declined with a reason",
                        "only when it is a real defect and quick to fix", "not into another round",
-                       "still blocks the merge", "is not a reason to ask him"):
+                       "still blocks the merge", "is not a reason to ask him",
+                       "is recorded as not applicable with that reason"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, behavior)
         self.assertIn("This rule grants no merge authority", " ".join(record["nonclaims"]))
