@@ -48,7 +48,7 @@ RULE_PHRASES = (
     "A stacked pull request is updated from the branch it is stacked on.",
     "6. **Codex finding nothing major passes the review (owner rule).**",
     "This rule covers this repository's owner's pull requests reviewed by Codex: GitHub's Codex review, or Codex run locally on the exact head when the hosted reviewer is out of quota, never the author's own model session.",
-    "A Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review, unless he or the project declared a stricter gate for that repository, such as zero findings or the hosted review itself.",
+    "A Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review once every major finding of earlier rounds is fixed on that head, unless he or the project declared a stricter gate for that repository, such as zero findings or the hosted review itself.",
     "With the required checks green, the lane merges that exact head in that turn (for example `gh pr merge --match-head-commit <sha>`) under the authority it has, and doesn't ask him; auto-merge is used only where the repository's rules enforce this review on every new head (rule 1).",
     "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
     "the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix.",
