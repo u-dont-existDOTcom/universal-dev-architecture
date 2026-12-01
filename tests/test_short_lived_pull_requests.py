@@ -56,7 +56,7 @@ RULE_PHRASES = (
     "Every other small finding is written down once, in the task record or the handoff, with its outcome: deferred to a named follow-up pull request (marked fixed once that merges), or declined with a reason.",
     "A small finding recorded with its outcome counts as answered, not open.",
     "A follow-up is reviewed and merged by this same rule.",
-    "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
+    "A major finding (P0 or P1) still blocks until it is fixed, and the fixed head is reviewed again; a failing check blocks too.",
     "He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
     "Where this rule's threshold is the gate and every other merge gate passes, a reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
     "Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: the lane still records each round's findings, as that rule asks, and asks him no question (that rule's compiled record, `uda.review.cycle-escalation`, carries the same exception).",
@@ -157,7 +157,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         for phrase in ("or when a Codex review of one comes back:",
                        "owner rule: for his pull requests reviewed by Codex (hosted, or run locally on the exact head when the hosted one is out of quota), unless he or the project declared a stricter gate, a Codex review of the exact latest head with no major issues (no P0 or P1) passes",
                        "with green checks the lane merges without asking him",
-                       "fixes before merging only small findings that are real defects and quick to fix (one more review, no further rounds)",
+                       "fixes before merging only small findings that are real defects and quick to fix (one more review, and no further rounds for small findings; a fix of a major finding is reviewed again)",
                        "records the other small notes once with an outcome or a follow-up"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, line)
@@ -196,13 +196,13 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         record = next(r for r in records if r["rule_id"] == "uda.review.cycle-escalation")
         evidence = record["obligations"][0]["acceptance_evidence"]
         self.assertIn("Owner rule (patterns/short-lived-pull-requests.md, rule 6)", evidence)
-        self.assertIn("the counts and IDs are still recorded, no owner question is put, and the pull request merges; the only further round is rule 6's one review of a quick fix.", evidence)
+        self.assertIn("the counts and IDs are still recorded, no owner question is put, and the pull request merges once the other merge gates pass; for small findings the only further round is rule 6's one review of a quick fix, while a fix of a major finding is reviewed again as usual.", evidence)
         self.assertIn("Every completed cycle records counts and item IDs.", evidence)
 
     def test_the_convergence_rule_and_its_compiled_contract_carry_the_exception(self):
         clause = ("Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues "
-                  "(`patterns/short-lived-pull-requests.md`, rule 6), a round that passes that gate with every other merge gate is not a stall: "
-                  "record its counts and item IDs, and merge without an owner question.")
+                  "(`patterns/short-lived-pull-requests.md`, rule 6), a round whose review passes that gate is not a stall: "
+                  "record its counts and item IDs, ask the owner no question, and merge once the other merge gates pass.")
         self.assertEqual(1, read("patterns/convergent-review-acceptance-gates.md").count(clause))
         task = ROOT / "tests/fixtures/review-merge-slice/uda.review.cycle-escalation/task.json"
         result = subprocess.run([sys.executable, "scripts/uda_rule_graph.py", "compile", "--task", str(task), "--mode", "graph"],
@@ -211,8 +211,8 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         self.assertIn(result.returncode, (0, 3), result.stderr)
         contract = json.loads(result.stdout)
         rendered = json.dumps(contract)
-        self.assertIn("record its counts and item IDs, and merge without an owner question.", rendered)
-        self.assertIn("a round that passes it with every other merge gate is recorded and merged without an owner question", rendered)
+        self.assertIn("record its counts and item IDs, ask the owner no question, and merge once the other merge gates pass.", rendered)
+        self.assertIn("a round whose review passes it is recorded, asks the owner no question, and merges once the other merge gates pass", rendered)
         self.assertIn("Persist findings and IDs after every cycle", rendered)
 
     def test_the_reviewed_example_is_labeled(self):

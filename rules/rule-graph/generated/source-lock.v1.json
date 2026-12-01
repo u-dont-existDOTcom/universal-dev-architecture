@@ -1,7 +1,7 @@
 {
-  "catalog_sha256": "c623f39e5d1c9c209a2ad5dcf2af9148127ca094280719beb0d6b5fc8f620f39",
+  "catalog_sha256": "9f2592aa1a0b2067089d938cad7e522aa9a506af1df4fb1b9b339980f3ad91cf",
   "compiler_sha256": "7ea7e14d49c8e2d10a5c015119a71b4457392fb6090a30f4cb38c9777be10509",
-  "content_sha256": "b0f21dce568d8392f3346b9d1c15684611b182b9894bcf520985763bf4e62d8b",
+  "content_sha256": "a4fc69ef0339f7e5dfd9ed1837ded66990591bff7745056db54df4ed3d44e112",
   "entries": [
     {
       "extracted_sha256": "484176b3cf4d591458a300525ec7c0d34177dc35fa0e8b954b0be08f1347e49a",
@@ -2012,9 +2012,9 @@
     {
       "extracted_sha256": "76b4dd7362e3bde038b7673c23f2307b68cd08a8d58fd93422160b7ce0ec39cb",
       "extracted_utf8_bytes": 965,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.acceptance-floors",
       "selectors": [
         {
@@ -2054,9 +2054,9 @@
     {
       "extracted_sha256": "a4bcc2d17730492dd2c173345237c52fcad8c6c28182966e6efabb7e677404a0",
       "extracted_utf8_bytes": 1170,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.change-scope",
       "selectors": [
         {
@@ -2094,11 +2094,11 @@
       ]
     },
     {
-      "extracted_sha256": "e4beb42ff89d0d994f9dc03a43d172d77aece9e09f524dc7003ec878964b2367",
-      "extracted_utf8_bytes": 789,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "extracted_sha256": "dc4b1b1c8521649c4b72b9a889b64717b6061f32844889fe335292f8a42aabd6",
+      "extracted_utf8_bytes": 802,
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.cycle-escalation",
       "selectors": [
         {
@@ -2119,16 +2119,16 @@
         },
         {
           "kind": "exact_text",
-          "text": "Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues (`patterns/short-lived-pull-requests.md`, rule 6), a round that passes that gate with every other merge gate is not a stall: record its counts and item IDs, and merge without an owner question."
+          "text": "Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues (`patterns/short-lived-pull-requests.md`, rule 6), a round whose review passes that gate is not a stall: record its counts and item IDs, ask the owner no question, and merge once the other merge gates pass."
         }
       ]
     },
     {
       "extracted_sha256": "3f616d735d636efbba1f81975f5f8c03edb45f605a657db6f8089107a2349064",
       "extracted_utf8_bytes": 855,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.declared-authority",
       "selectors": [
         {
@@ -2168,9 +2168,9 @@
     {
       "extracted_sha256": "16294aa2651f0a6d13d25bc3fd7514b127b08a64c42783fc098d1b79f8c31441",
       "extracted_utf8_bytes": 279,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.failure-repair",
       "selectors": [
         {
@@ -2182,9 +2182,9 @@
     {
       "extracted_sha256": "6f4539cbe33e9061b1e4f01c6a05cba9cb91c293228ccfa09ec2d8150267740a",
       "extracted_utf8_bytes": 3626,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.false-failure",
       "selectors": [
         {
@@ -2300,9 +2300,9 @@
     {
       "extracted_sha256": "d41588f149d477b287d172983a1d12cc4aaa58942727638334c2e8a3fb3038af",
       "extracted_utf8_bytes": 660,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.item-degradation",
       "selectors": [
         {
@@ -2330,9 +2330,9 @@
     {
       "extracted_sha256": "702fa5d805d8d2efc05946ab787a4d34f5fb2b8ff8dcb57201d505f03143d715",
       "extracted_utf8_bytes": 769,
-      "git_blob_sha1": "bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "git_blob_sha1": "03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "path": "patterns/convergent-review-acceptance-gates.md",
-      "repository_revision": "BLOB:bb2adcf5f5f13e3652bd4773667b9cdf4277af1a",
+      "repository_revision": "BLOB:03054ae38f97d6e61f7eb95e65ca110cc79aa4eb",
       "rule_id": "uda.review.repair-bound",
       "selectors": [
         {

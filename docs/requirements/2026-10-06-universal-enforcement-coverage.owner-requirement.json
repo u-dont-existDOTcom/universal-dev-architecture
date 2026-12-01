@@ -72,7 +72,7 @@
     },
     "patterns/convergent-review-acceptance-gates.md": {
       "clause_count": 71,
-      "clauses_sha256": "fca6f00f98516b82d78d08e11acda6483d424fd5525d2be5376177074c1dae8b",
+      "clauses_sha256": "b5a05c5f0f9dac0d1de4928f8775affee055270e4545d59ec9fbefd4225648cc",
       "pre_section_sha256": "9fe60d56872542596f2a1f2ebb7b393edf56ad0f5ea351c95cf8e3d871c3adaa",
       "sections": {
         "status": {
@@ -87,8 +87,8 @@
         },
         "rules": {
           "clause_count": 36,
-          "clauses_sha256": "d6fbb4dfc6749370acef40ec5cd644e49254404f168a3d2ce23c9701d9205b9f",
-          "source_sha256": "cc6e77ce4c939605a52bf25c305cf631b709ac9e165b43c589b6bba56497300c"
+          "clauses_sha256": "8e68be9eac66c59a20989d9acfbb4e050090e5cf4152f55ded2c32846b7779fc",
+          "source_sha256": "60537ad67026becce9272e10e4049534abf03f9480d6e0851f3b24e74c23a84b"
         },
         "bounds": {
           "clause_count": 9,

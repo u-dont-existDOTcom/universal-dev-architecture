@@ -3352,7 +3352,7 @@
           "obligation_id": "cycle-escalation-at-boundary"
         },
         {
-          "sentence": "Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues (`patterns/short-lived-pull-requests.md`, rule 6), a round that passes that gate with every other merge gate is not a stall: record its counts and item IDs, and merge without an owner question.",
+          "sentence": "Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues (`patterns/short-lived-pull-requests.md`, rule 6), a round whose review passes that gate is not a stall: record its counts and item IDs, ask the owner no question, and merge once the other merge gates pass.",
           "record": "uda.review.cycle-escalation",
           "obligation_id": "cycle-escalation-at-boundary"
         },
