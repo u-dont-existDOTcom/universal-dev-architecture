@@ -101,14 +101,16 @@ class OneHandoffLineTests(unittest.TestCase):
             "Whenever a required local note couldn't be updated, the ending says so, whatever form the `GH handoff:` line takes, the link-free one included.",
             # Next reflects the current state even when an older checkpoint is linked after a failed save.
             "Its `Next` reflects the current verified state, not only the linked checkpoint's, and a failed save is named in the same line.",
-            # An updated local note with no verifiable GitHub checkpoint keeps its line above the link-free GH handoff line.
-            "When the note was updated but no GitHub checkpoint can be verified this turn, the resume line still comes first, and the `GH handoff:` line is that pattern's link-free line.",
+            # An updated local note with nothing verifiable to link keeps its line above the link-free GH handoff line; for
+            # completed work that is the final artifact, so an unverifiable checkpoint alone doesn't drop the link.
+            "When the note was updated but nothing that line should link can be verified this turn, the resume line still comes first, and the `GH handoff:` line is that pattern's link-free line.",
             "A resume line never carries a second GitHub link.",
             "- **Never two lines that link the same file.**",
         ):
             with self.subTest(phrase=phrase[:60]):
                 self.assertIn(phrase, pattern)
         self.assertNotIn("the line says so and names the Git checkpoint instead", pattern)
+        self.assertNotIn("When the note was updated but no GitHub checkpoint can be verified this turn", pattern)
         # The GitHub-only example is itself the GH handoff line; the old example was a resume line linking the checkpoint.
         self.assertIn('ends with the one combined line: "GH handoff: Continue my <work name> work: read <link to the Git checkpoint> '
                       '— Next: <the next action as of now>" while the work is open.', pattern)

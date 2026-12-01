@@ -45,7 +45,7 @@ RULE_PHRASES = (
     "It doesn't branch from another open pull request's branch unless it is deliberately stacked on it and says so.",
     "A stacked pull request is updated from the branch it is stacked on.",
     "6. **No major issues passes the review (owner rule).**",
-    "a review of the latest head that finds no major issues passes that gate",
+    "and neither the owner nor the project has declared a stricter one (such as zero findings, or approval by a named reviewer), a review of the latest head that finds no major issues passes that gate",
     "(no P0 or P1 finding)",
     "With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask the owner.",
     "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
@@ -56,7 +56,8 @@ RULE_PHRASES = (
     "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
     "The owner is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
     "A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
-    "the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.",
+    "For this repository's owner this is his declared gate for his pull requests, so the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.",
+    "A stricter gate that he or a project declares stays as declared (that pattern's **Bounds**).",
 )
 
 
@@ -152,14 +153,18 @@ class ShortLivedPullRequestTests(unittest.TestCase):
     def test_no_major_issues_rule_is_routed_and_recorded(self):
         line = index_line()[1]
         for phrase in ("and when a model review of one comes back:",
-                       "owner rule: a model review of the latest head with no major issues (no P0 or P1) passes",
+                       "owner rule: unless he or the project declared a stricter gate, a model review of the latest head with no major issues (no P0 or P1) passes",
                        "with green checks the lane merges without asking him",
-                       "fixes before merging only small findings that are real defects (one more review, no further rounds)",
+                       "fixes before merging only small findings that are real defects and quick to fix (one more review, no further rounds)",
                        "records the other small notes once with an outcome or a follow-up"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, line)
         docs = read("docs/INDEX.md")
-        self.assertIn("a model review with no major issues passes; small notes go to a follow-up, not to the owner", docs)
+        for phrase in ("or when a model review of one comes back, load `../patterns/short-lived-pull-requests.md`",
+                       "unless a stricter gate was declared, a model review with no major issues passes",
+                       "a small finding is fixed first only when it is a real defect and quick, and the rest are recorded or go to a follow-up, never to the owner"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, docs)
         self.assertIn("`requirements/2026-12-01-no-major-issues-merges.owner-requirement.json`", docs)
         self.assertIn(NO_MAJOR_RECORD, self.pattern)
         self.assertIn('"you should not have to ask me if codex comes back with nothing major, right?"', section(self.pattern, "Status"))
@@ -171,12 +176,15 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         self.assertEqual("OWNER_REQUIRED", record["origin"]["classification"])
         self.assertIn("once Codex finds no major issues", record["earlier_owner_statement"]["statement"])
         behavior = " ".join(record["required_behavior"])
-        for phrase in ("(no P0 or P1 finding) passes that gate", "does not ask the owner",
+        for phrase in ("neither the owner nor the project has declared a stricter one", "(no P0 or P1 finding) passes that gate", "does not ask the owner",
                        "only when it is a real defect and quick to fix", "not into another round",
                        "still blocks the merge", "is not a reason to ask him"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, behavior)
         self.assertIn("This rule grants no merge authority", " ".join(record["nonclaims"]))
+        self.assertIn("a stricter declared gate stays as declared", " ".join(record["nonclaims"]))
+        self.assertIn("a stricter gate he or a project declares still applies", record["earlier_owner_statement"]["relation"])
+        self.assertNotIn("server", record["earlier_owner_statement"]["statement"])
 
     def test_the_reviewed_example_is_labeled(self):
         example = section(self.pattern, "Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT)")

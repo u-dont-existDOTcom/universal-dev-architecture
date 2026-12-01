@@ -5,12 +5,12 @@
   "owner_statement": "14a and fix the rule, you should not have to ask me if codex comes back with nothing major, right? or brainstorm how you'd word the fix",
   "earlier_owner_statement": {
     "date": "2026-10-22",
-    "statement": "Claude may run read-only checks on the Mission Control server, and merge and deploy changes once Codex finds no major issues.",
-    "relation": "The standing permission this rule restates for every pull request reviewed by a model; it is the declared gate, not a new one."
+    "statement": "... merge and deploy changes once Codex finds no major issues.",
+    "relation": "An excerpt of a standing permission given to one workstream. Rule 6 restates its review threshold as the owner's gate for his pull requests reviewed by a model; a stricter gate he or a project declares still applies."
   },
   "problem": "A lane ran 16 local Codex reviews of one rule change between 27 and 28 November 2026. The last six found no major issues, but each found two to four new small wording notes, so no round came back empty. The lane read the owner's rule 'never merge with open problems' as covering those small notes and asked him whether to merge.",
   "required_behavior": [
-    "Where a pull request's review gate is a model reviewer such as Codex, a review of the latest head that finds no major issues (no P0 or P1 finding) passes that gate; with the required checks green, the lane merges in that turn under the authority it has and does not ask the owner.",
+    "Where a pull request's review gate is a model reviewer such as Codex, and neither the owner nor the project has declared a stricter one (such as zero findings or approval by a named reviewer), a review of the latest head that finds no major issues (no P0 or P1 finding) passes that gate; with the required checks green, the lane merges in that turn under the authority it has and does not ask the owner.",
     "Small findings (P2 and below) do not block the merge and are not a question for the owner. Before merging, the lane fixes a small finding only when it is a real defect and quick to fix; that fix gets one more review, and small findings from that review go to the follow-up, not into another round.",
     "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason. A follow-up is reviewed and merged by the same rule.",
     "A major finding (P0 or P1) or a failing check still blocks the merge until it is fixed.",
@@ -64,6 +64,6 @@
   "nonclaims": [
     "No repository rule can see whether a lane merges on a no-major-issues review; the tests check the text and routing (WORKFLOW_ONLY).",
     "This rule grants no merge authority; it says when a model review passes. Each repository's gates, the safety layer and the owner still decide who may merge what.",
-    "It changes no gate the owner or a project declared other than by restating the owner's own."
+    "It changes no gate the owner or a project declared other than by restating the owner's own; a stricter declared gate stays as declared."
   ]
 }
