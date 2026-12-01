@@ -47,7 +47,7 @@ RULE_PHRASES = (
     "6. **Codex finding nothing major passes the review (owner rule).**",
     "This rule covers this repository's owner's pull requests reviewed by Codex: GitHub's Codex review, or Codex run locally on the exact head when the hosted reviewer is out of quota, never the author's own model session.",
     "A Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review, unless he or the project declared a stricter gate for that repository, such as zero findings or the hosted review itself.",
-    "With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask him.",
+    "With the required checks green, the lane merges that exact head in that turn (for example `gh pr merge --match-head-commit <sha>`) under the authority it has, and doesn't ask him; auto-merge is used only where the repository's rules enforce this review on every new head (rule 1).",
     "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
     "the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix.",
     "A fix changes the head, so it gets one more review, and small findings from that review go to the follow-up, not into another round.",
@@ -57,7 +57,7 @@ RULE_PHRASES = (
     "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
     "He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
     "Where this rule's threshold is the gate and every other merge gate passes, a reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
-    "Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: the lane still records each round's findings, as that rule asks, and asks him no question.",
+    "Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: the lane still records each round's findings, as that rule asks, and asks him no question (that rule's compiled record, `uda.review.cycle-escalation`, carries the same exception).",
 )
 
 
@@ -162,7 +162,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         docs = read("docs/INDEX.md")
         for phrase in ("or when a Codex review of one comes back, load `../patterns/short-lived-pull-requests.md`",
                        "for the owner's Codex-reviewed pull requests, a Codex review with no major issues passes unless a stricter gate was declared, and rule 6 says which reviews count",
-                       "a small finding is fixed first only when it is a real defect and quick, and the rest are recorded or go to a follow-up, never to the owner"):
+                       "a small finding is fixed first only when it is a real defect and quick, and every other one is recorded with its outcome (deferred to a named follow-up, or declined with a reason), never sent to the owner"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, docs)
         self.assertIn("`requirements/2026-12-01-no-major-issues-merges.owner-requirement.json`", docs)
@@ -188,6 +188,14 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         self.assertIn("This rule grants no merge authority", " ".join(record["nonclaims"]))
         self.assertIn("a stricter declared gate stays as declared", " ".join(record["nonclaims"]))
         self.assertNotIn("server", record["earlier_owner_statement"]["statement"])
+
+    def test_the_compiled_escalation_record_carries_the_exception(self):
+        records = json.loads(read("rules/rule-graph/task-time-metadata.v1.json"))["records"]
+        record = next(r for r in records if r["rule_id"] == "uda.review.cycle-escalation")
+        evidence = record["obligations"][0]["acceptance_evidence"]
+        self.assertIn("Owner rule (patterns/short-lived-pull-requests.md, rule 6)", evidence)
+        self.assertIn("the counts and IDs are still recorded, no further round is spent, no owner question is put", evidence)
+        self.assertIn("Every completed cycle records counts and item IDs.", evidence)
 
     def test_the_reviewed_example_is_labeled(self):
         example = section(self.pattern, "Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT)")

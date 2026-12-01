@@ -3521,7 +3521,7 @@
           "required_behavior": "Persist findings and IDs after every cycle; stop at stall and escalate with evidence while independent units continue.",
           "due_phase": "persistence",
           "destination": "review-cycle-ledger",
-          "acceptance_evidence": "Every completed cycle records counts and item IDs. Flat or bouncing repairs meet the advance stall rule, stop rounds and apply item degradation. The owner questions page has counts, changes by cycle and options; independent units keep moving while the decision waits. A reason-bound NOT_APPLICABLE receipt must establish the conditional payload/action is absent.",
+          "acceptance_evidence": "Every completed cycle records counts and item IDs. Flat or bouncing repairs meet the advance stall rule, stop rounds and apply item degradation. The owner questions page has counts, changes by cycle and options; independent units keep moving while the decision waits. Owner rule (patterns/short-lived-pull-requests.md, rule 6): where a pull request's gate is the owner's Codex no-major-issues threshold and a round passes it with every other merge gate, the counts and IDs are still recorded, no further round is spent, no owner question is put, and the pull request merges. A reason-bound NOT_APPLICABLE receipt must establish the conditional payload/action is absent.",
           "non_substitutes": [
             "cycle counts mentioned only in disposable chat",
             "a stall declaration followed by another spend round"
