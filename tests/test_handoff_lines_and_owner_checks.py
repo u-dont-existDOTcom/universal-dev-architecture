@@ -94,23 +94,21 @@ class OneHandoffLineTests(unittest.TestCase):
             "- **One line when the resume line links the GitHub checkpoint.** Then the resume line is the `GH handoff:` line",
             "`GH handoff: Continue my <work name> work: read <link to the checkpoint> — Next: <one specific safe action>` for open work; completed work uses that pattern's `Closed:` form (its rule 3).",
             "- **Two lines only for a local note.**",
-            "which links what that pattern's rules 2 to 4 say for the work's status (for open work the checkpoint, which is the note's GitHub copy when that copy is the checkpoint; for completed work the final verified artifact), naming a failed save in the same line.",
+            "which links the checkpoint as that pattern's rules 2 and 4 say (the note's GitHub copy when that copy is the checkpoint), naming a failed save in the same line.",
             # The first step goes in Next, and a failed local-note update is disclosed on the line.
             "Any step the next session takes first goes in its `Next`",
             # A failed local-note update is disclosed in every form, the link-free one included.
             "Whenever a required local note couldn't be updated, the ending says so, whatever form the `GH handoff:` line takes, the link-free one included.",
             # Next reflects the current state even when an older checkpoint is linked after a failed save.
             "Its `Next` reflects the current verified state, not only the linked checkpoint's, and a failed save is named in the same line.",
-            # An updated local note with nothing verifiable to link keeps its line above the link-free GH handoff line; for
-            # completed work that is the final artifact, so an unverifiable checkpoint alone doesn't drop the link.
-            "When the note was updated but nothing that line should link can be verified this turn, the resume line still comes first, and the `GH handoff:` line is that pattern's link-free line.",
+            # An updated local note with no verifiable GitHub checkpoint keeps its line above the link-free GH handoff line.
+            "When the note was updated but no GitHub checkpoint can be verified this turn, the resume line still comes first, and the `GH handoff:` line is that pattern's link-free line.",
             "A resume line never carries a second GitHub link.",
             "- **Never two lines that link the same file.**",
         ):
             with self.subTest(phrase=phrase[:60]):
                 self.assertIn(phrase, pattern)
         self.assertNotIn("the line says so and names the Git checkpoint instead", pattern)
-        self.assertNotIn("When the note was updated but no GitHub checkpoint can be verified this turn", pattern)
         # The GitHub-only example is itself the GH handoff line; the old example was a resume line linking the checkpoint.
         self.assertIn('ends with the one combined line: "GH handoff: Continue my <work name> work: read <link to the Git checkpoint> '
                       '— Next: <the next action as of now>" while the work is open.', pattern)
@@ -137,7 +135,7 @@ class OneHandoffLineTests(unittest.TestCase):
             "3. For a complete workstream, replace `Next` with a succinct `Closed:` disposition and point to the final verified artifact.",
             "4. The URL must identify the exact latest successfully saved and read-back checkpoint or, if no update succeeded, an existing verified checkpoint.",
             "**still end with a one-line truthful handoff**",
-            "its link, if any, resolves to the read-back checkpoint for open work, or to the final verified artifact for completed work (rule 3);",
+            "its link, if any, resolves to the read-back checkpoint;",
         )
         for phrase in main_rules:
             self.assertIn(phrase, pattern)

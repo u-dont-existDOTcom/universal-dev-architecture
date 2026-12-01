@@ -6,27 +6,27 @@
   "earlier_owner_statement": {
     "date": "2026-10-22",
     "statement": "... merge and deploy changes once Codex finds no major issues.",
-    "relation": "An excerpt of a standing permission given to one workstream. Rule 6 restates its review threshold as the owner's gate for his pull requests reviewed by a model; a stricter gate he or a project declares still applies."
+    "relation": "An excerpt of a standing permission given to one workstream. Rule 6 restates its review threshold as the owner's gate for his pull requests reviewed by Codex; a stricter gate he or a project declares still applies."
   },
   "problem": "A lane ran 16 local Codex reviews of one rule change between 27 and 28 November 2026. The last six found no major issues, but each found two to four new small wording notes, so no round came back empty. The lane read the owner's rule 'never merge with open problems' as covering those small notes and asked him whether to merge.",
   "required_behavior": [
-    "Where a pull request's review gate is a model reviewer such as Codex, and neither the owner nor the project has declared a stricter one (such as zero findings or approval by a named reviewer), a review of the exact latest head by the reviewer the gate names (the hosted reviewer, or the same reviewer run locally when the hosted one is out of quota, never the author's own model session) that finds no major issues (no P0 or P1 finding) passes that gate; with the required checks green, the lane merges in that turn under the authority it has and does not ask the owner.",
+    "For this repository's owner's pull requests reviewed by Codex (GitHub's Codex review, or Codex run locally on the exact head when the hosted reviewer is out of quota, never the author's own model session), a Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review, unless he or the project declared a stricter gate for that repository; with the required checks green, the lane merges in that turn under the authority it has and does not ask the owner.",
     "Small findings (P2 and below) do not block the merge and are not a question for the owner. Before merging, the lane fixes a small finding only when it is a real defect and quick to fix; that fix gets one more review, and small findings from that review go to the follow-up, not into another round.",
-    "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason. A follow-up is reviewed and merged by the same rule.",
+    "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason; a small finding recorded with its outcome counts as answered, not open. A follow-up is reviewed and merged by the same rule.",
     "A major finding (P0 or P1) or a failing check still blocks the merge until it is fixed.",
     "The owner is asked only about a real tradeoff, a merge the agent cannot make (such as a safety-layer refusal), or his explicit hold; a reviewer that keeps finding new small notes is not a reason to ask him."
   ],
   "basis": [
     "The owner's statements above.",
-    "patterns/convergent-review-acceptance-gates.md: a noisy reviewer finds something new on each pass, and a declared gate is run as declared; for pull requests the declared gate is no major issues, so its rule 5 owner question does not apply to rounds with only small notes.",
+    "patterns/convergent-review-acceptance-gates.md: a noisy reviewer finds something new on each pass, and a declared gate is run as declared; for the owner's Codex-reviewed pull requests the declared gate is no major issues, so its rule 5 owner question does not apply to rounds with only small notes.",
     "patterns/agent-completable-merge-gates.md: the agent completes the gates it can and raises a merge it cannot make."
   ],
-  "scope": "Rule 6 of patterns/short-lived-pull-requests.md, with its status, basis, example and limits lines; its LESSON-INDEX.md entry and docs/INDEX.md route; its coverage note; this record; tests/test_short_lived_pull_requests.py. Also one small finding carried from the review of the one-handoff-line change: rule 5 of patterns/cross-account-continuity.md now says the two-line form links what the GH handoff pattern's rules 2 to 4 say for the work's status.",
+  "scope": "Rule 6 of patterns/short-lived-pull-requests.md, with its status, basis, example and limits lines; its LESSON-INDEX.md entry and docs/INDEX.md route; its coverage note; this record; tests/test_short_lived_pull_requests.py.",
   "origin": {
     "classification": "OWNER_REQUIRED",
     "admission": "OWNER_DIRECT",
     "owner_outcome": "He is not asked to approve a merge when Codex finds nothing major.",
-    "notes": "The split between a small finding that is a real defect (fixed first, one more review) and the other small notes (recorded once, then a follow-up or a reason), and the mapping of 'major' to P0 and P1, are the assistant's specification of the owner's words. P0/P1 is the severity scale of GitHub's Codex review and of the lane's local review prompt, which calls P1 'major: must fix before merge'."
+    "notes": "Limiting the rule to the owner's Codex-reviewed pull requests, the split between a small finding that is a real defect (fixed first, one more review) and the other small notes (recorded once, then a follow-up or a reason), and the mapping of 'major' to P0 and P1 are the assistant's specification of the owner's words. P0/P1 is the severity scale of GitHub's Codex review and of the local Codex review prompt his lanes use, which calls P1 'major: must fix before merge'."
   },
   "execution_surfaces": [
     {
@@ -48,7 +48,7 @@
     {
       "from": "the 28 November local review of the one-handoff-line change",
       "finding": "Rule 5's two-line form linked the checkpoint even for completed work, where the GH handoff pattern's rule 3 links the final artifact.",
-      "outcome": "Fixed here: the two-line form links what rules 2 to 4 say for the work's status."
+      "outcome": "Declined for now: rules 3 and 4 of the GH handoff pattern already disagree about what completed work links, and every attempt to settle finished-work wording in the one-handoff-line change found new edge cases; it waits for a change of its own, if a wrong link ever shows up."
     },
     {
       "from": "the same review",
@@ -63,7 +63,8 @@
   ],
   "nonclaims": [
     "No repository rule can see whether a lane merges on a no-major-issues review; the tests check the text and routing (WORKFLOW_ONLY).",
-    "This rule grants no merge authority; it says when a model review passes. Each repository's gates, the safety layer and the owner still decide who may merge what.",
+    "This rule grants no merge authority; it says when a Codex review passes. Each repository's gates, the safety layer and the owner still decide who may merge what.",
     "It changes no gate the owner or a project declared other than by restating the owner's own; a stricter declared gate stays as declared."
-  ]
+  ],
+  "review_rounds": "Three local Codex reviews of this change found major issues in a rule written for every model reviewer (other owners' stricter gates, a reviewer substituted for the one named, severity scales other than Codex's), and the follow-up to the one-handoff-line change reopened its finished-work conflicts. Following root AGENTS.md on compensating-fix chains, the rule was cut back to the owner's ask (his Codex-reviewed pull requests) and the follow-up edit was dropped."
 }

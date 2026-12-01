@@ -44,22 +44,19 @@ RULE_PHRASES = (
     "That is the repository's default branch (main in most repositories), unless the pull request targets another branch on purpose, such as a release branch.",
     "It doesn't branch from another open pull request's branch unless it is deliberately stacked on it and says so.",
     "A stacked pull request is updated from the branch it is stacked on.",
-    "6. **No major issues passes the review (owner rule).**",
-    "and neither the owner nor the project has declared a stricter one (such as zero findings, or approval by a named reviewer), a review of the exact latest head by the reviewer the gate names that finds no major issues (no P0 or P1 finding) passes that gate",
-    "or the same reviewer run locally when the hosted one is out of quota, never the author's own model session.",
-    "A small finding recorded with its outcome counts as answered, not open.",
-    "the record is its written reason for each finding not changed; a combined pull request (that pattern's rule 5) is reviewed and merged by this rule too.",
-    "With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask the owner.",
+    "6. **Codex finding nothing major passes the review (owner rule).**",
+    "This rule covers this repository's owner's pull requests reviewed by Codex: GitHub's Codex review, or Codex run locally on the exact head when the hosted reviewer is out of quota, never the author's own model session.",
+    "A Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review, unless he or the project declared a stricter gate for that repository, such as zero findings or the hosted review itself.",
+    "With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask him.",
     "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
     "the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix.",
     "A fix changes the head, so it gets one more review, and small findings from that review go to the follow-up, not into another round.",
     "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason.",
+    "A small finding recorded with its outcome counts as answered, not open.",
     "A follow-up is reviewed and merged by this same rule.",
     "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
-    "The owner is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
-    "A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
-    "For this repository's owner this is his declared gate for his pull requests, so the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.",
-    "A stricter gate that he or a project declares stays as declared (that pattern's **Bounds**).",
+    "He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
+    "A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward, and the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.",
 )
 
 
@@ -154,23 +151,23 @@ class ShortLivedPullRequestTests(unittest.TestCase):
 
     def test_no_major_issues_rule_is_routed_and_recorded(self):
         line = index_line()[1]
-        for phrase in ("and when a model review of one comes back:",
-                       "owner rule: unless he or the project declared a stricter gate, a model review of the exact latest head by the gate's own reviewer with no major issues (no P0 or P1) passes",
+        for phrase in ("and when a Codex review of one comes back:",
+                       "owner rule: for his pull requests reviewed by Codex (hosted, or run locally on the exact head when the hosted one is out of quota), unless he or the project declared a stricter gate, a Codex review of the exact latest head with no major issues (no P0 or P1) passes",
                        "with green checks the lane merges without asking him",
                        "fixes before merging only small findings that are real defects and quick to fix (one more review, no further rounds)",
                        "records the other small notes once with an outcome or a follow-up"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, line)
         docs = read("docs/INDEX.md")
-        for phrase in ("or when a model review of one comes back, load `../patterns/short-lived-pull-requests.md`",
-                       "unless a stricter gate was declared, a review of the latest head by the gate's own model reviewer with no major issues passes",
+        for phrase in ("or when a Codex review of one comes back, load `../patterns/short-lived-pull-requests.md`",
+                       "for the owner's pull requests, unless a stricter gate was declared, a Codex review of the exact latest head with no major issues passes",
                        "a small finding is fixed first only when it is a real defect and quick, and the rest are recorded or go to a follow-up, never to the owner"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, docs)
         self.assertIn("`requirements/2026-12-01-no-major-issues-merges.owner-requirement.json`", docs)
         self.assertIn(NO_MAJOR_RECORD, self.pattern)
         self.assertIn('"you should not have to ask me if codex comes back with nothing major, right?"', section(self.pattern, "Status"))
-        self.assertIn("Rule 6 says when a model review passes, not who may merge.", section(self.pattern, "Limits"))
+        self.assertIn("Rule 6 says when a Codex review passes, not who may merge.", section(self.pattern, "Limits"))
         entries = json.loads(read("rules/rule-graph/enforcement-coverage.v1.json"))["entries"]
         self.assertIn(NO_MAJOR_RECORD, next(e for e in entries if e["id"] == RELATIVE)["review_notes"])
         record = json.loads(read(NO_MAJOR_RECORD))
@@ -178,14 +175,15 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         self.assertEqual("OWNER_REQUIRED", record["origin"]["classification"])
         self.assertIn("once Codex finds no major issues", record["earlier_owner_statement"]["statement"])
         behavior = " ".join(record["required_behavior"])
-        for phrase in ("neither the owner nor the project has declared a stricter one", "(no P0 or P1 finding) passes that gate", "does not ask the owner",
+        for phrase in ("For this repository's owner's pull requests reviewed by Codex", "never the author's own model session",
+                       "a Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review",
+                       "unless he or the project declared a stricter gate for that repository", "does not ask the owner",
                        "only when it is a real defect and quick to fix", "not into another round",
                        "still blocks the merge", "is not a reason to ask him"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, behavior)
         self.assertIn("This rule grants no merge authority", " ".join(record["nonclaims"]))
         self.assertIn("a stricter declared gate stays as declared", " ".join(record["nonclaims"]))
-        self.assertIn("a stricter gate he or a project declares still applies", record["earlier_owner_statement"]["relation"])
         self.assertNotIn("server", record["earlier_owner_statement"]["statement"])
 
     def test_the_reviewed_example_is_labeled(self):
