@@ -94,7 +94,7 @@ class OneHandoffLineTests(unittest.TestCase):
             "- **One line when the resume line links the GitHub checkpoint.** Then the resume line is the `GH handoff:` line",
             "`GH handoff: Continue my <work name> work: read <link to the checkpoint> — Next: <one specific safe action>` for open work; completed work uses that pattern's `Closed:` form (its rule 3).",
             "- **Two lines only for a local note.**",
-            "which links the checkpoint as that pattern's rules 2 and 4 say (the note's GitHub copy when that copy is the checkpoint), naming a failed save in the same line.",
+            "which links what that pattern's rules 2 to 4 say for the work's status (for open work the checkpoint, which is the note's GitHub copy when that copy is the checkpoint; for completed work the final verified artifact), naming a failed save in the same line.",
             # The first step goes in Next, and a failed local-note update is disclosed on the line.
             "Any step the next session takes first goes in its `Next`",
             # A failed local-note update is disclosed in every form, the link-free one included.

@@ -2,7 +2,7 @@
 
 ## Status
 
-Current universal pattern. Origin: **OWNER** request, 2026-11-06, after another lane told him that his pull requests keep conflicting because nothing merges them automatically: "can we then add that UDA or what". Owner requirement: `docs/requirements/2026-11-06-short-lived-pull-requests.owner-requirement.json`.
+Current universal pattern. Origin: **OWNER** request, 2026-11-06, after another lane told him that his pull requests keep conflicting because nothing merges them automatically: "can we then add that UDA or what". Owner requirement: `docs/requirements/2026-11-06-short-lived-pull-requests.owner-requirement.json`. Rule 6 is an **OWNER** rule of 2026-12-01, after a lane asked him whether to merge a change whose last six reviews found no major issues: "you should not have to ask me if codex comes back with nothing major, right?" Owner requirement: `docs/requirements/2026-12-01-no-major-issues-merges.owner-requirement.json`.
 
 ## Problem
 
@@ -22,6 +22,12 @@ There are three causes, and automation fixes one of them:
 4. **Keep off shared lines.** Prefer one file per item to one long shared file. Prefer collision-free names, such as a date and a slug, to the next number in a sequence. Prefer counts computed by a script to counts kept by hand. When a change must touch a shared line, it touches only that line and merges fast. When a repository's own rules make every change edit the same lines, the fix is to change the repository.
 5. **Start from the current target branch.** A new pull request branches from the branch it will merge into, as that branch is now. That is the repository's default branch (main in most repositories), unless the pull request targets another branch on purpose, such as a release branch. It doesn't branch from another open pull request's branch unless it is deliberately stacked on it and says so. A stacked pull request is updated from the branch it is stacked on.
 
+6. **No major issues passes the review (owner rule).** Where a pull request's review gate is a model reviewer such as Codex, a review of the latest head that finds no major issues passes that gate: GitHub's Codex review saying it found no major issues, or a local review whose verdict is no major issues (no P0 or P1 finding). With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask the owner. Smaller findings (P2 and below) don't block the merge and are not a question for him:
+   - Before merging, the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix. A fix changes the head, so it gets one more review, and small findings from that review go to the follow-up, not into another round.
+   - Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason. A follow-up is reviewed and merged by this same rule.
+   - A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.
+   - The owner is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold. A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward. For pull requests this is the owner's declared gate, so the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.
+
 ## What GitHub offers
 
 Checked on 2026-11-06 in GitHub's documentation ("Automatically merging a pull request"; "Managing a merge queue"):
@@ -38,6 +44,7 @@ Neither tool resolves a conflict. Both merge only what already merges cleanly.
 - `patterns/agent-completable-merge-gates.md`: gates the agent can complete, and one pull request for the owner to merge.
 - `patterns/parallel-chat-write-isolation.md`: one writer per branch. This pattern covers the step from branch to main.
 - `patterns/suggested-fix-queue.md`: the mailbox check where step 3 happens.
+- `patterns/convergent-review-acceptance-gates.md`: a noisy reviewer finds something new on each pass. Rule 6 keeps small notes from holding a merge or reaching the owner.
 
 ## Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT)
 
@@ -45,10 +52,12 @@ On 2026-11-06 the owner's seven repositories had 130 open pull requests: 41 with
 
 On 2026-11-06 a lane editing the owner's gut-health article had its pull request conflict while it waited for his merge. During that wait, another article lane merged two pull requests into the same shared files: the writing rules every lane reads, and the next number in the shared list of lessons. That lane merged each of its pull requests within a minute of opening it; the gut lane's waited for the owner.
 
+From 27 to 28 November 2026 a lane ran 16 local Codex reviews of a two-line rule change. The last six found no major issues, but each found two to four new small wording notes, so no round came back empty. The lane read the owner's rule "never merge with open problems" as covering those notes and asked him whether to merge. On 1 December he chose to merge it and asked for rule 6.
+
 In this repository, every new pattern edits the same count lines in `docs/uda-enforcement-coverage.md` and the end of `LESSON-INDEX.md`. Two pattern pull requests open at the same time therefore always conflict.
 
 ## Limits
 
 - What GitHub offers depends on its plans and settings, which change; check its current documentation.
-- This pattern grants no merge authority. The owner and each repository's gates decide who may merge what.
+- This pattern grants no merge authority. The owner and each repository's gates decide who may merge what. Rule 6 says when a model review passes, not who may merge.
 - A static test checks this text and its routing. Whether lanes act on their open pull requests shows only in their turns (WORKFLOW_ONLY).

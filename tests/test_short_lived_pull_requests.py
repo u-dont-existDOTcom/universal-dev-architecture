@@ -1,4 +1,5 @@
-"""Short-lived pull requests: merge when the gates pass, fix conflicts yourself, close leftovers; routed and recorded."""
+"""Short-lived pull requests: merge when the gates pass, fix conflicts yourself, close leftovers; a model review with no
+major issues passes (owner rule, 2026-12-01); routed and recorded."""
 import json
 import re
 import unittest
@@ -7,6 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RELATIVE = "patterns/short-lived-pull-requests.md"
 REQUIREMENT = "docs/requirements/2026-11-06-short-lived-pull-requests.owner-requirement.json"
+NO_MAJOR_RECORD = "docs/requirements/2026-12-01-no-major-issues-merges.owner-requirement.json"
+NO_MAJOR_STATEMENT = ("14a and fix the rule, you should not have to ask me if codex comes back with nothing major, right? or "
+                      "brainstorm how you'd word the fix")
 LANES = ("AskRigor", "innerSignalGraph", "pangram-humanization-lab", "joel-articles", "humandesign")
 OWNER_STATEMENT = ("the gut article humanization pr chat just told me that my prs keep conflicting everywhere because i don't have "
                    "a github robot to merge stuff automatically, i can't believe all this time i've never been able to get this "
@@ -40,6 +44,19 @@ RULE_PHRASES = (
     "That is the repository's default branch (main in most repositories), unless the pull request targets another branch on purpose, such as a release branch.",
     "It doesn't branch from another open pull request's branch unless it is deliberately stacked on it and says so.",
     "A stacked pull request is updated from the branch it is stacked on.",
+    "6. **No major issues passes the review (owner rule).**",
+    "a review of the latest head that finds no major issues passes that gate",
+    "(no P0 or P1 finding)",
+    "With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask the owner.",
+    "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
+    "the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix.",
+    "A fix changes the head, so it gets one more review, and small findings from that review go to the follow-up, not into another round.",
+    "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason.",
+    "A follow-up is reviewed and merged by this same rule.",
+    "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
+    "The owner is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
+    "A reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
+    "the owner question in `patterns/convergent-review-acceptance-gates.md`, rule 5, is not asked for rounds that find only small notes.",
 )
 
 
@@ -63,7 +80,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
     def setUp(self):
         self.pattern = read(RELATIVE)
 
-    def test_the_five_steps(self):
+    def test_the_six_steps(self):
         self.assertEqual([], missing_rule_phrases(section(self.pattern, "Rule")))
 
     def test_deleting_any_required_step_text_is_caught(self):
@@ -132,6 +149,40 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         settings = next(s for s in record["execution_surfaces"] if s["surface"] == "The repositories' auto-merge setting")
         self.assertEqual("QUEUED", settings["disposition"])
 
+    def test_no_major_issues_rule_is_routed_and_recorded(self):
+        line = index_line()[1]
+        for phrase in ("and when a model review of one comes back:",
+                       "owner rule: a model review of the latest head with no major issues (no P0 or P1) passes",
+                       "with green checks the lane merges without asking him",
+                       "fixes before merging only small findings that are real defects (one more review, no further rounds)",
+                       "records the other small notes once with an outcome or a follow-up"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, line)
+        docs = read("docs/INDEX.md")
+        self.assertIn("a model review with no major issues passes; small notes go to a follow-up, not to the owner", docs)
+        self.assertIn("`requirements/2026-12-01-no-major-issues-merges.owner-requirement.json`", docs)
+        self.assertIn(NO_MAJOR_RECORD, self.pattern)
+        self.assertIn('"you should not have to ask me if codex comes back with nothing major, right?"', section(self.pattern, "Status"))
+        self.assertIn("Rule 6 says when a model review passes, not who may merge.", section(self.pattern, "Limits"))
+        entries = json.loads(read("rules/rule-graph/enforcement-coverage.v1.json"))["entries"]
+        self.assertIn(NO_MAJOR_RECORD, next(e for e in entries if e["id"] == RELATIVE)["review_notes"])
+        record = json.loads(read(NO_MAJOR_RECORD))
+        self.assertEqual(NO_MAJOR_STATEMENT, record["owner_statement"])
+        self.assertEqual("OWNER_REQUIRED", record["origin"]["classification"])
+        self.assertIn("once Codex finds no major issues", record["earlier_owner_statement"]["statement"])
+        behavior = " ".join(record["required_behavior"])
+        for phrase in ("(no P0 or P1 finding) passes that gate", "does not ask the owner",
+                       "only when it is a real defect and quick to fix", "not into another round",
+                       "still blocks the merge", "is not a reason to ask him"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, behavior)
+        self.assertIn("This rule grants no merge authority", " ".join(record["nonclaims"]))
+
+    def test_the_reviewed_example_is_labeled(self):
+        example = section(self.pattern, "Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT)")
+        self.assertIn("16 local Codex reviews", example)
+        self.assertNotIn("16 local Codex reviews", section(self.pattern, "Rule"))
+
     def test_each_lane_is_told(self):
         for lane in LANES:
             item = read(f"suggested-fixes/{lane}/2026-11-06-open-pull-request-outcomes.md")
@@ -149,7 +200,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         private = re.compile(r"claude\.ai/|chatgpt\.com/|/home/", re.I)
         record = next(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "state" / "tasks").glob("task-*.md"))
                       if "Branch: `claude/short-lived-pull-requests-20261106`" in p.read_text(encoding="utf-8"))
-        for relative in (RELATIVE, REQUIREMENT, record) + tuple(f"suggested-fixes/{l}/2026-11-06-open-pull-request-outcomes.md" for l in LANES):
+        for relative in (RELATIVE, REQUIREMENT, NO_MAJOR_RECORD, record) + tuple(f"suggested-fixes/{l}/2026-11-06-open-pull-request-outcomes.md" for l in LANES):
             with self.subTest(relative=relative):
                 self.assertIsNone(private.search(read(relative)))
 
