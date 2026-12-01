@@ -51,13 +51,13 @@ RULE_PHRASES = (
     "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
     "the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix.",
     "A fix changes the head, so it gets one more review, and small findings from that review go to the follow-up, not into another round.",
-    "Every other small finding is written down once, in the task record or the handoff, with its outcome: fixed in a follow-up pull request, or declined with a reason.",
+    "Every other small finding is written down once, in the task record or the handoff, with its outcome: deferred to a named follow-up pull request (marked fixed once that merges), or declined with a reason.",
     "A small finding recorded with its outcome counts as answered, not open.",
     "A follow-up is reviewed and merged by this same rule.",
     "A major finding (P0 or P1) still blocks until it is fixed, and so does a failing check.",
     "He is asked only about a real tradeoff, a merge the agent can't make (such as a safety-layer refusal, `patterns/agent-completable-merge-gates.md`), or his explicit hold.",
     "Where this rule's threshold is the gate and every other merge gate passes, a reviewer that keeps finding new small notes is none of these: the lane merges and takes the notes forward.",
-    "Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: that rule's escalation is recorded as not applicable, with this reason, and no owner question is asked.",
+    "Such a round has passed its gate, so it is not a stall under `patterns/convergent-review-acceptance-gates.md`, rule 5: the lane still records each round's findings, as that rule asks, and asks him no question.",
 )
 
 
@@ -161,7 +161,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
                 self.assertIn(phrase, line)
         docs = read("docs/INDEX.md")
         for phrase in ("or when a Codex review of one comes back, load `../patterns/short-lived-pull-requests.md`",
-                       "for the owner's pull requests, unless a stricter gate was declared, a Codex review of the exact latest head with no major issues passes",
+                       "for the owner's Codex-reviewed pull requests, a Codex review with no major issues passes unless a stricter gate was declared, and rule 6 says which reviews count",
                        "a small finding is fixed first only when it is a real defect and quick, and the rest are recorded or go to a follow-up, never to the owner"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, docs)
@@ -179,10 +179,10 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         for phrase in ("For this repository's owner's pull requests reviewed by Codex", "never the author's own model session",
                        "a Codex review of the exact latest head that finds no major issues (no P0 or P1 finding) passes the review",
                        "unless he or the project declared a stricter gate for that repository", "does not ask the owner",
-                       "when the hosted reviewer is out of quota", "with its outcome: fixed in a follow-up pull request, or declined with a reason",
+                       "when the hosted reviewer is out of quota", "with its outcome: deferred to a named follow-up pull request (marked fixed once that merges), or declined with a reason",
                        "only when it is a real defect and quick to fix", "not into another round",
                        "still blocks the merge", "is not a reason to ask him",
-                       "is recorded as not applicable with that reason"):
+                       "the lane still records each round's findings, as that rule asks, and asks him no question"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, behavior)
         self.assertIn("This rule grants no merge authority", " ".join(record["nonclaims"]))
