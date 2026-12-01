@@ -41,6 +41,16 @@ class CrossFamilyReasoningCheckTests(unittest.TestCase):
         self.assertIn("GPT-5.6", producer)
         self.assertIn("Claude Opus 5.5 at effort `max`", reviewer)
 
+    def test_claude_semantic_review_requires_an_observed_reasoning_chat(self) -> None:
+        text = PATTERN.read_text(encoding="utf-8")
+        reviewer = next(line for line in text.splitlines() if line.startswith("| Claude ("))
+        self.assertIn("authorized ChatGPT reasoning Chat", reviewer)
+        self.assertNotIn("work-model-and-effort-routing.md", reviewer)
+        self.assertIn("A Work/Codex or unidentified GPT route cannot satisfy this semantic check", text)
+        consultation = (ROOT / "patterns" / "agent-to-agent-consultation.md").read_text(encoding="utf-8")
+        self.assertIn("A Codex consultation is suitable for bounded execution or evidence about its own runtime", consultation)
+        self.assertIn("Report an unidentified route as unknown", consultation)
+
     def test_trigger_is_scoped_and_bounded_for_cost(self) -> None:
         text = PATTERN.read_text(encoding="utf-8")
         for phrase in (

@@ -29,6 +29,26 @@ class ClaudeSessionsReasonAndExecuteTests(unittest.TestCase):
         self.assertIn("This control supervises OpenAI Chat/Work execution", text)
         self.assertIn("it is not an execution-only worker under this admission control", text)
 
+    def test_native_startup_reaches_outbound_claude_dispatch_rule(self):
+        path = "patterns/chat-work-execution-routing-threshold.md"
+        startup = (ROOT / "CLAUDE.md").read_text()
+        self.assertIn(f"{path}#before-claude-delegates-to-work-or-codex", startup)
+        text = (ROOT / path).read_text()
+        self.assertIn("### Before Claude delegates to Work or Codex\n", text)
+        section = text.split("### Before Claude delegates to Work or Codex\n")[1].split("\n### ")[0]
+        normalized = " ".join(section.split())
+        for phrase in (
+            "answer equivalence",
+            "evidence strength",
+            "scientific truth",
+            "conflicting interpretations",
+            "exact inputs, permitted operations, settled semantic decisions, expected outputs, and acceptance checks",
+            "returns that part to the specifying reasoning session",
+            "Independent bounded work continues",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, normalized)
+
     def test_separation_pattern_is_scoped_to_openai_surfaces(self):
         text = (ROOT / "patterns/chat-led-reasoning-codex-execution-separation.md").read_text()
         self.assertIn("this separation governs OpenAI surfaces", text)

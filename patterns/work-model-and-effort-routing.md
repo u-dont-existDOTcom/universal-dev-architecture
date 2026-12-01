@@ -201,6 +201,32 @@ At review, answer at least:
 
 A single rescue may justify using Astra again for a similar failure, but it does not establish a universal Astra-first rule. Prefer repeated, task-category-specific evidence.
 
+## Task-fit evaluation by model and surface
+
+Keep a versioned record of which configurations performed which task types. Relevant types
+include research planning and interpretation, comparison of answers against source evidence,
+bounded retrieval, and bounded code and test execution. Track observed strengths and misses
+in each type by actual role. Keep incident reports and retrospective observations separate
+from matched results. Preserve the Sol/Astra trial described above.
+
+For a matched comparison, freeze representative public or synthetic cases, evidence and
+scoring criteria. Use fresh runs with the same instructions, tools, permissions and budgets
+as far as practical. Record differences and score blinded task success and boundary adherence
+separately. Mark semantic capability probes as evaluation-only. A capability probe authorizes
+no live work and does not grant a model decision authority.
+
+Record the requested and observed model, version, effort, and surface, plus available tools,
+budgets, dates, task type, and judge or acceptance check. Mark unverified identity and settings
+as unknown, and scope observations to the measured configuration and task. Refer to exact
+public or synthetic cases and keep private prompts, evidence and account details out of the
+record. Do not infer how a new Chat, Work, Claude or consulted GPT configuration will perform
+from a shared model label.
+
+When a new version is available, retest only the affected task types if credible,
+version-specific reports or tests give reason to expect a change for that configuration.
+Match against the earlier cases where feasible, retain earlier results, and record the new
+evidence and any proposed change. A benchmark result never changes routing automatically.
+
 ## Rationale and evidence limits
 
 The prior policy used Astra Low first for hard execution partly because official OpenAI materials described Astra as the more capable model and reported strong computer-use/end-to-end results. The owner subsequently observed that those benchmark advantages did not reliably predict instruction fidelity or consequential-action judgment in actual Work tasks, and community reports reviewed on 2026-09-17 were mixed: users commonly praised Astra for difficult debugging, discovery, long autonomous passes, and some UI/TUI work, while also reporting overreach, instruction-fidelity problems, overengineering, and inconsistent practical usefulness.
