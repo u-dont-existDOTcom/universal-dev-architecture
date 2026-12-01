@@ -45,8 +45,10 @@ RULE_PHRASES = (
     "It doesn't branch from another open pull request's branch unless it is deliberately stacked on it and says so.",
     "A stacked pull request is updated from the branch it is stacked on.",
     "6. **No major issues passes the review (owner rule).**",
-    "and neither the owner nor the project has declared a stricter one (such as zero findings, or approval by a named reviewer), a review of the latest head that finds no major issues passes that gate",
-    "(no P0 or P1 finding)",
+    "and neither the owner nor the project has declared a stricter one (such as zero findings, or approval by a named reviewer), a review of the exact latest head by the reviewer the gate names that finds no major issues (no P0 or P1 finding) passes that gate",
+    "or the same reviewer run locally when the hosted one is out of quota, never the author's own model session.",
+    "A small finding recorded with its outcome counts as answered, not open.",
+    "the record is its written reason for each finding not changed; a combined pull request (that pattern's rule 5) is reviewed and merged by this rule too.",
     "With the required checks green, the lane merges in that turn under the authority it has, and doesn't ask the owner.",
     "Smaller findings (P2 and below) don't block the merge and are not a question for him:",
     "the lane fixes a small finding only when it is a real defect (it would make an agent or a program do the wrong thing) and quick to fix.",
@@ -153,7 +155,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
     def test_no_major_issues_rule_is_routed_and_recorded(self):
         line = index_line()[1]
         for phrase in ("and when a model review of one comes back:",
-                       "owner rule: unless he or the project declared a stricter gate, a model review of the latest head with no major issues (no P0 or P1) passes",
+                       "owner rule: unless he or the project declared a stricter gate, a model review of the exact latest head by the gate's own reviewer with no major issues (no P0 or P1) passes",
                        "with green checks the lane merges without asking him",
                        "fixes before merging only small findings that are real defects and quick to fix (one more review, no further rounds)",
                        "records the other small notes once with an outcome or a follow-up"):
@@ -161,7 +163,7 @@ class ShortLivedPullRequestTests(unittest.TestCase):
                 self.assertIn(phrase, line)
         docs = read("docs/INDEX.md")
         for phrase in ("or when a model review of one comes back, load `../patterns/short-lived-pull-requests.md`",
-                       "unless a stricter gate was declared, a model review with no major issues passes",
+                       "unless a stricter gate was declared, a review of the latest head by the gate's own model reviewer with no major issues passes",
                        "a small finding is fixed first only when it is a real defect and quick, and the rest are recorded or go to a follow-up, never to the owner"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, docs)
@@ -208,7 +210,9 @@ class ShortLivedPullRequestTests(unittest.TestCase):
         private = re.compile(r"claude\.ai/|chatgpt\.com/|/home/", re.I)
         record = next(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "state" / "tasks").glob("task-*.md"))
                       if "Branch: `claude/short-lived-pull-requests-20261106`" in p.read_text(encoding="utf-8"))
-        for relative in (RELATIVE, REQUIREMENT, NO_MAJOR_RECORD, record) + tuple(f"suggested-fixes/{l}/2026-11-06-open-pull-request-outcomes.md" for l in LANES):
+        no_major_record = next(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "state" / "tasks").glob("task-*.md"))
+                               if "Branch: `claude/no-major-issues-merges-20261201`" in p.read_text(encoding="utf-8"))
+        for relative in (RELATIVE, REQUIREMENT, NO_MAJOR_RECORD, record, no_major_record) + tuple(f"suggested-fixes/{l}/2026-11-06-open-pull-request-outcomes.md" for l in LANES):
             with self.subTest(relative=relative):
                 self.assertIsNone(private.search(read(relative)))
 

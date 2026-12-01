@@ -137,7 +137,7 @@ class OneHandoffLineTests(unittest.TestCase):
             "3. For a complete workstream, replace `Next` with a succinct `Closed:` disposition and point to the final verified artifact.",
             "4. The URL must identify the exact latest successfully saved and read-back checkpoint or, if no update succeeded, an existing verified checkpoint.",
             "**still end with a one-line truthful handoff**",
-            "its link, if any, resolves to the read-back checkpoint;",
+            "its link, if any, resolves to the read-back checkpoint for open work, or to the final verified artifact for completed work (rule 3);",
         )
         for phrase in main_rules:
             self.assertIn(phrase, pattern)
