@@ -1,6 +1,6 @@
 {
   "catalog_schema_version": 1,
-  "content_sha256": "30feec69aeb626b2eb871318b8666de6971d587626db800cb0c8b5e6326878ab",
+  "content_sha256": "13e233c0dfff8db329e14ea0ab74da577addd60a881d6b6d5179651c14eb2daf",
   "direct_evaluations": {
     "uda.active-contract.boundary-binding": "FALSE",
     "uda.bootstrap.live-root": "TRUE",
@@ -3754,9 +3754,9 @@
       "source": {
         "extracted_sha256": "484176b3cf4d591458a300525ec7c0d34177dc35fa0e8b954b0be08f1347e49a",
         "extracted_utf8_bytes": 268,
-        "git_blob_sha1": "cd4720a6037e35eb2b94de99519db1eed3a748d0",
+        "git_blob_sha1": "377fd5dda32f7bf508bd24ca23a47d88714bd7ca",
         "path": "patterns/task-time-lesson-activation.md",
-        "repository_revision": "BLOB:cd4720a6037e35eb2b94de99519db1eed3a748d0"
+        "repository_revision": "BLOB:377fd5dda32f7bf508bd24ca23a47d88714bd7ca"
       },
       "source_text": "An instruction is satisfied only where its required effect must exist. Reading, understanding, planning, simulating, or mentioning it elsewhere does not discharge the obligation. This extends the existing Active Lesson Contract; do not create a second parallel ledger."
     },

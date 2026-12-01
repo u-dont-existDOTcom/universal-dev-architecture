@@ -3479,6 +3479,10 @@
           {
             "kind": "exact_text",
             "text": "Track findings per cycle and stop early when they do not fall."
+          },
+          {
+            "kind": "exact_text",
+            "text": "Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues (`patterns/short-lived-pull-requests.md`, rule 6), a round whose review passes that gate is not a stall: record its counts and item IDs, ask the owner no question, and merge once the other merge gates pass."
           }
         ]
       },
@@ -3518,10 +3522,10 @@
       "obligations": [
         {
           "obligation_id": "cycle-escalation-at-boundary",
-          "required_behavior": "Persist findings and IDs after every cycle; stop at stall and escalate with evidence while independent units continue.",
+          "required_behavior": "Persist findings and IDs after every cycle; stop at stall and escalate with evidence while independent units continue, except that under the owner's Codex no-major-issues gate for pull requests (patterns/short-lived-pull-requests.md, rule 6) a round whose review passes it is recorded, asks the owner no question, and merges once the other merge gates pass.",
           "due_phase": "persistence",
           "destination": "review-cycle-ledger",
-          "acceptance_evidence": "Every completed cycle records counts and item IDs. Flat or bouncing repairs meet the advance stall rule, stop rounds and apply item degradation. The owner questions page has counts, changes by cycle and options; independent units keep moving while the decision waits. A reason-bound NOT_APPLICABLE receipt must establish the conditional payload/action is absent.",
+          "acceptance_evidence": "Every completed cycle records counts and item IDs. Flat or bouncing repairs meet the advance stall rule, stop rounds and apply item degradation. The owner questions page has counts, changes by cycle and options; independent units keep moving while the decision waits. Owner rule (patterns/short-lived-pull-requests.md, rule 6): where a pull request's gate is the owner's Codex no-major-issues threshold and a round's review passes it (every major finding of earlier rounds fixed on that head), the counts and IDs are still recorded, no owner question is put, and the pull request merges once the other merge gates pass; for small findings the only further round is rule 6's one review of a quick fix, while a fix of a major finding is reviewed again as usual. A reason-bound NOT_APPLICABLE receipt must establish the conditional payload/action is absent.",
           "non_substitutes": [
             "cycle counts mentioned only in disposable chat",
             "a stall declaration followed by another spend round"

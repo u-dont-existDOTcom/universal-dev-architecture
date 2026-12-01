@@ -3352,6 +3352,11 @@
           "obligation_id": "cycle-escalation-at-boundary"
         },
         {
+          "sentence": "Exception (owner rule): for the owner's pull requests whose gate is a Codex review with no major issues (`patterns/short-lived-pull-requests.md`, rule 6), a round whose review passes that gate is not a stall: record its counts and item IDs, ask the owner no question, and merge once the other merge gates pass.",
+          "record": "uda.review.cycle-escalation",
+          "obligation_id": "cycle-escalation-at-boundary"
+        },
+        {
           "sentence": "The rules shape a gate that an agent or pipeline designs, or that a project leaves open.",
           "record": "uda.review.declared-authority",
           "obligation_id": "declared-authority-at-boundary"
@@ -10145,7 +10150,7 @@
         }
       ],
       "exception_reason": "Whether a lane merges its pull requests when their gates pass, resolves its own conflicts and closes what it won't finish happens across its turns and GitHub's live state, which a repository check cannot observe; adoption needs per-turn review.",
-      "review_notes": "Owner request on 2026-11-06 (docs/requirements/2026-11-06-short-lived-pull-requests.owner-requirement.json), after another lane named the missing merge automation as the cause of his conflicts. The survey that day found waiting, leftover drafts and shared lines as causes; auto-merge addresses only the first. Classified WORKFLOW_ONLY: a static test proves the text and routing only."
+      "review_notes": "Owner request on 2026-11-06 (docs/requirements/2026-11-06-short-lived-pull-requests.owner-requirement.json), after another lane named the missing merge automation as the cause of his conflicts. The survey that day found waiting, leftover drafts and shared lines as causes; auto-merge addresses only the first. Classified WORKFLOW_ONLY: a static test proves the text and routing only. 2026-12-01: rule 6, for the owner's Codex-reviewed pull requests a review with no major issues passes and small notes neither block nor go to him (docs/requirements/2026-12-01-no-major-issues-merges.owner-requirement.json)."
     },
     {
       "id": "patterns/visual-joke-punchline-integrity.md",

@@ -178,7 +178,8 @@ class ReviewMergeSliceTests(unittest.TestCase):
         self.assertEqual(79, report["backlog_count"])
         self.assertEqual(7, len(report["removed_since_baseline"]))
         self.assertFalse(set(SOURCES).intersection(report["removed_since_baseline"]))
-        for source, expected in zip(SOURCES, (70, 71)):
+        # The review pattern's owner exception to its rule 5 (2026-12-01) added one clause to its 70.
+        for source, expected in zip(SOURCES, (71, 71)):
             entry = next(e for e in self.inventory["entries"] if e["id"] == source)
             self.assertEqual("STRUCTURED_ENFORCED", entry["disposition"])
             self.assertEqual(expected, len(entry["obligation_map"]))
