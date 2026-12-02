@@ -806,6 +806,22 @@
       "exact_lists": "rules/rule-graph/enforcement-coverage.v1.json",
       "report_command": "python3 scripts/uda_enforcement_coverage.py report",
       "implemented": "Owner request 2026-11-19: adds one LEGACY_UNSTRUCTURED pattern, patterns/fresh-session-advice.md, with an index trigger, a docs/INDEX.md route, a failure-map row and an owner-authorized addition (OWNER, 2026-11-19) in the legacy baseline, which moves the backlog from 78 to 79. The immutable baseline identity pin, task-time records, source lock and Work projection are unchanged. Work 32706/37194 -> 32706/unmeasured bytes (rendered UTF-8 / historical injected measurement; the generated contract is unchanged)."
+    },
+    {
+      "finding_id": "slice-owner-inbox-core-2026-12-02",
+      "finding": "The shared owner Inbox workflow has an index trigger and fixture-tested build and sync tools. Account-level version checks and publication remain with the lane.",
+      "implemented": "Adds one WORKFLOW_ONLY pattern with an index trigger, failure-map entry and fixture tests. The legacy baseline, migration backlog and task-time records are unchanged. Work 32706/37194 -> 32706/unmeasured bytes (rendered UTF-8 / historical injected measurement; the generated contract is unchanged).",
+      "entry_count": 108,
+      "backlog_count": 79,
+      "identity_counts_by_disposition": {
+        "STRUCTURED_ENFORCED": 9,
+        "STRUCTURED_PARTIAL": 9,
+        "WORKFLOW_ONLY": 18,
+        "LEGACY_UNSTRUCTURED": 70,
+        "NOT_ACTIVE": 2
+      },
+      "exact_lists": "rules/rule-graph/enforcement-coverage.v1.json",
+      "report_command": "python3 scripts/uda_enforcement_coverage.py report"
     }
   ],
   "learning_state_at_merge": [

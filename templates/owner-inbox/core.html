@@ -1,0 +1,1036 @@
+<title>@@INBOX:title@@</title>
+<meta name="owner-inbox-core" content="@@INBOX:version@@">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: one narrow reading column; @@INBOX:layout_tab_count@@ tabs; each item a card with a stripe for what it needs from you. */
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5b6662;
+  --line: #dde3e0;
+  --accent: #1d6b59;
+  --accent-soft: #e2f0eb;
+  --todo: #9a5a00;
+  --todo-soft: #f8ecd9;
+  --comment: #5d4a93;
+  --comment-soft: #ece8f6;
+  --quote: #eef2f0;
+@@INBOX:css_root@@  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --surface: #19201d; --ink: #e6ece9; --muted: #9ba6a1; --line: #2a3330;
+    --accent: #63c4a7; --accent-soft: #1d3a32; --todo: #e0a85a; --todo-soft: #3a2c18;
+    --comment: #b9a6ea; --comment-soft: #2b2540; --quote: #212a26;
+@@INBOX:css_system_dark@@    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #19201d; --ink: #e6ece9; --muted: #9ba6a1; --line: #2a3330;
+  --accent: #63c4a7; --accent-soft: #1d3a32; --todo: #e0a85a; --todo-soft: #3a2c18;
+  --comment: #b9a6ea; --comment-soft: #2b2540; --quote: #212a26;
+@@INBOX:css_manual_dark@@  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-body); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 20px; }
+header { display: grid; gap: 6px; }
+h1 { font: 600 1.9rem/1.15 var(--font-display); margin: 0; text-wrap: balance; }
+.summary { color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+nav a { padding: 9px 12px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -1px; border-radius: 6px 6px 0 0; }
+nav a:hover { color: var(--ink); background: var(--surface); }
+nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+nav .count { display: inline-block; min-width: 1.6em; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; text-align: center; font-variant-numeric: tabular-nums; }
+nav .count.zero { background: transparent; color: var(--muted); }
+.tools { color: var(--muted); font-size: .9rem; margin: 0; }
+.copybar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.copybar .copyline { flex: 1 1 14em; min-width: 0; font: 500 .92rem/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; background: var(--quote); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; overflow-wrap: anywhere; user-select: all; }
+.copybar .hint { flex-basis: 100%; }
+.list { display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.card.todo { border-left-color: var(--todo); }
+.card.comment { border-left-color: var(--comment); }
+.card.answer { border-left-color: var(--line); }
+.card.answer.unread { border-left-color: var(--accent); }
+.card.settled { border-left-color: var(--line); }
+@@INBOX:css_cards@@.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.pill { padding: 1px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+.pill.todo { background: var(--todo-soft); color: var(--todo); }
+.pill.comment { background: var(--comment-soft); color: var(--comment); }
+.pill.done { background: var(--quote); color: var(--muted); }
+h2 { font: 600 1.12rem/1.3 var(--font-body); margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.asked { background: var(--quote); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; }
+.label { font-size: .78rem; font-weight: 600; letter-spacing: .02em; color: var(--muted); text-transform: uppercase; }
+.asked p { margin: 0; white-space: pre-wrap; }
+.reply { display: grid; gap: 4px; }
+.body { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.body p { margin: 0; }
+.body ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.body a, .links a, .hint a { color: var(--accent); }
+.options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.options li { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.options li.rec { border-color: var(--accent); }
+.options li.chosen { border-color: var(--todo); background: var(--todo-soft); }
+.options .opt { flex: 1; min-width: 0; }
+.options .key { font-weight: 600; margin-right: 4px; }
+.options .rec-note { color: var(--accent); font-weight: 600; font-size: .85rem; }
+.part-title { margin: 10px 0 4px; font-weight: 600; }
+.decision { font-weight: 600; color: var(--accent); margin: 0; }
+.notice { margin: 0; font-weight: 600; color: var(--todo); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button { font: 500 .88rem var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.quiet { border-color: transparent; background: transparent; color: var(--muted); padding-left: 4px; padding-right: 4px; }
+button.quiet:hover { color: var(--ink); border-color: var(--line); }
+button:focus-visible, nav a:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; resize: vertical; }
+.composer { display: grid; gap: 8px; }
+.hint { color: var(--muted); font-size: .85rem; margin: 0; }
+.words { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.thread { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.msg { border-radius: 8px; padding: 8px 11px; background: var(--quote); display: grid; gap: 4px; }
+.msg.yours { background: var(--todo-soft); }
+.msg .who { font-size: .78rem; font-weight: 600; color: var(--muted); }
+.msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg button.small { justify-self: start; font-size: .78rem; padding: 2px 4px; }
+.msg textarea { width: 100%; min-height: 6em; }
+.posted { background: var(--quote); border-radius: 8px; padding: 10px 12px; margin: 0; white-space: pre-wrap; }
+.empty, .status { color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 18px; margin: 0; }
+.links { display: flex; gap: 12px; flex-wrap: wrap; font-size: .9rem; }
+@media (max-width: 420px) { .options li { flex-direction: column; } h1 { font-size: 1.6rem; } nav a { padding: 8px 9px; } }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .2s; } }
+.synced { color: var(--muted); margin: 0; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.next { margin: 0; font-size: .92rem; }
+.next a { color: var(--accent); }
+.prio { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.prio li { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; min-width: 0; }
+.prio .rank { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: right; }
+.prio .body { display: grid; gap: 6px; min-width: 0; }
+.prio h2 { margin: 0; font-size: 1.02rem; overflow-wrap: anywhere; }
+.prio .facts { margin: 0; color: var(--muted); font-size: .86rem; }
+.prio .why { margin: 0; overflow-wrap: anywhere; }
+.prio .suggest { margin: 0; background: var(--todo-soft); border-radius: 8px; padding: 6px 10px; font-size: .9rem; overflow-wrap: anywhere; }
+.prio .moves { display: flex; gap: 6px; flex-wrap: wrap; }
+.prio .moves button { min-width: 44px; min-height: 36px; }
+.prio li.done { border-left-color: var(--line); opacity: .8; }
+.prio-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+</style>
+<div class="wrap">
+  <header>
+    <h1>@@INBOX:title@@</h1>
+    <p class="summary" id="summary">Loading your questions and answers…</p>
+    <p class="synced" id="synced" hidden></p>
+    <p class="next" id="next" hidden></p>
+  </header>
+  <nav aria-label="Inbox sections">
+    <a href="#priorities" id="tab-priorities">Priorities<span class="count" id="count-priorities">·</span></a>
+    <a href="#questions" id="tab-questions">Questions<span class="count" id="count-questions">·</span></a>
+    <a href="#answers" id="tab-answers">Answers<span class="count" id="count-answers">·</span></a>
+    <a href="#comments" id="tab-comments">Comments<span class="count" id="count-comments">·</span></a>
+@@INBOX:tab_links@@    <a href="#archive" id="tab-archive">Archive<span class="count zero" id="count-archive">·</span></a>
+  </nav>
+  <p class="tools" id="tools"></p>
+  <div class="copybar" id="copybar" hidden>
+    <button type="button" class="primary" id="copy-answers">Copy my answers</button>
+    <code class="copyline" id="copy-line"></code>
+    <p class="hint" id="copy-hint">Your choices on one line, to paste into chat. A release counts only when your words are in the chat of the session that runs it.</p>
+  </div>
+  <main class="list" id="list" aria-live="polite">
+    <p class="status">Loading…</p>
+  </main>
+  <footer class="synced" style="font-size: .75rem">Inbox core @@INBOX:version@@</footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  // What Claude writes: items/<id>. What this page writes, each in its own collection:
+  // state/<id> {read} for answers, choices/<id> {choice} for questions, todo/<id> {status} for to-dos,
+  // comments/<id> {text, ready, skip} for comment drafts, replies/<id>--<ms> {item, text} for replies (an edited reply
+  // also holds sentAt, when it was first sent, and editedAt).
+@@INBOX:priority_notes@@@@INBOX:sync_notes@@  var items = [], states = {}, choices = {}, todos = {}, edits = {}, replies = [], metas = {};
+  var priorities = [], orders = {};
+  var db = null;
+  var loaded = false, stale = false, pending = false;
+  var openReply = {}, replyDraft = {}, commentDraft = {}, editDraft = {};
+@@INBOX:draft_notes@@  var DRAFTS_KEY = @@INBOX:drafts_key@@;
+  try {
+    var savedDrafts = JSON.parse(localStorage.getItem(DRAFTS_KEY) || "{}") || {};
+    [["reply", replyDraft], ["comment", commentDraft], ["edit", editDraft], ["open", openReply]].forEach(function (pair) {
+      var src = savedDrafts[pair[0]];
+      if (!src || typeof src !== "object") return;
+      Object.keys(src).forEach(function (key) {
+        if (pair[0] === "open" ? src[key] === true : typeof src[key] === "string") pair[1][key] = src[key];
+      });
+    });
+  } catch (e) { /* no saved drafts */ }
+  function keepDrafts() {
+    try {
+      var open = {};
+      Object.keys(openReply).forEach(function (key) { if (openReply[key] === true) open[key] = true; });
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify({ reply: replyDraft, comment: commentDraft, edit: editDraft, open: open }));
+    } catch (e) { /* storage unavailable */ }
+  }
+  var listEl = document.getElementById("list");
+  var toolsEl = document.getElementById("tools");
+  var summaryEl = document.getElementById("summary");
+  var syncedEl = document.getElementById("synced");
+  var copybarEl = document.getElementById("copybar");
+  var copyLineEl = document.getElementById("copy-line");
+  var copyBtn = document.getElementById("copy-answers");
+  var copyHintEl = document.getElementById("copy-hint");
+  var copyText = "";
+  var VIEWS = ["priorities", "questions", "answers", "comments"@@INBOX:view_names@@, "archive"];
+  var nextEl = document.getElementById("next");
+@@INBOX:view_state@@
+  function view() {
+    var h = (location.hash || "").replace("#", "");
+    return VIEWS.indexOf(h) >= 0 ? h : "questions";
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function str(v) { return typeof v === "string" ? v : ""; }
+
+  function when(iso) {
+    var s = str(iso);
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return "";
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    // A date alone (YYYY-MM-DD) shows no time: the time wasn't recorded.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return d.getUTCDate() + " " + months[d.getUTCMonth()];
+    var hh = String(d.getUTCHours()).padStart(2, "0");
+    var mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return d.getUTCDate() + " " + months[d.getUTCMonth()] + ", " + hh + ":" + mm + " UTC";
+  }
+
+  function words(text) { var t = str(text).trim(); return t ? t.split(/\s+/).length : 0; }
+
+  // Inline text: **bold** and [label](https://link) only; everything else stays plain text.
+  function inline(parent, text) {
+    var re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g;
+    var last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m[1] !== undefined) {
+        parent.appendChild(el("strong", null, m[1]));
+      } else {
+        var a = el("a", null, m[2]);
+        a.href = m[3];
+        a.rel = "noopener noreferrer";
+        a.target = "_blank";
+        parent.appendChild(a);
+      }
+      last = re.lastIndex;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  // Paragraphs split by blank lines; lines starting "- " become a list.
+  function formatted(text) {
+    var box = el("div", "body");
+    str(text).split(/\n\s*\n/).forEach(function (block) {
+      var lines = block.split("\n").filter(function (l) { return l.trim() !== ""; });
+      if (lines.length === 0) return;
+      if (lines.every(function (l) { return /^\s*- /.test(l); })) {
+        var ul = el("ul");
+        lines.forEach(function (l) { var li = el("li"); inline(li, l.replace(/^\s*- /, "")); ul.appendChild(li); });
+        box.appendChild(ul);
+      } else {
+        var p = el("p");
+        inline(p, lines.join("\n"));
+        p.style.whiteSpace = "pre-wrap";
+        box.appendChild(p);
+      }
+    });
+    return box;
+  }
+
+  function isRead(id) { return !!(states[id] && states[id].read === true); }
+  function todoState(id) { return todos[id] ? str(todos[id].status) : ""; }
+  function edit(id) { return edits[id] || null; }
+
+  function bucket(it) {
+    var kind = str(it.kind), status = str(it.status), id = it._id;
+    if (kind === "answer") return isRead(id) ? "archive" : "answers";
+    if (kind === "comment") {
+      if (status !== "open") return "archive";
+      var e = edit(id);
+      return e && e.skip === true ? "archive" : "comments";
+    }
+    if (kind === "todo") {
+      var t = todoState(id);
+      return status === "open" && t !== "done" && t !== "deleted" ? "questions" : "archive";
+    }
+    return status === "open" ? "questions" : "archive";
+  }
+
+  // Writes: one at a time per document; the button shows what happened.
+  async function write(path, data, button, okText) {
+    if (!db) return false;
+    var before = button ? button.textContent : "";
+    if (button) { button.disabled = true; button.textContent = "Saving…"; }
+    try {
+      data.at = new Date().toISOString();
+      await db.doc(path).set(data);
+      if (button) { button.textContent = okText || "Saved"; }
+      return true;
+    } catch (e) {
+      if (button) { button.disabled = false; button.textContent = "Couldn't save. Try again"; }
+      return false;
+    } finally {
+      if (button && !button.disabled && button.textContent === "Saving…") button.textContent = before;
+    }
+  }
+
+  function pill(it) {
+    var kind = str(it.kind), status = str(it.status), id = it._id;
+    if (kind === "question") {
+      if (status !== "open") return el("span", "pill done", "Decided");
+      return el("span", "pill", "Question " + str(it.num) + (choices[id] ? " · you chose " + str(choices[id].choice) : ""));
+    }
+    if (kind === "todo") {
+      var t = todoState(id);
+      if (status !== "open" || t === "done") return el("span", "pill done", "Done");
+      if (t === "deleted") return el("span", "pill done", "Deleted");
+      if (t === "help") return el("span", "pill todo", "You asked for help");
+      return el("span", "pill todo", "For you to do");
+    }
+    if (kind === "comment") {
+      var e = edit(id);
+      if (status === "posted") return el("span", "pill done", "Posted");
+      if (status === "skipped" || (e && e.skip === true)) return el("span", "pill done", "Not posting");
+      if (e && e.ready === true) return el("span", "pill comment", "Ready: say “post” in chat");
+      return el("span", "pill comment", "Comment to post");
+    }
+    return el("span", "pill" + (isRead(id) ? " done" : ""), isRead(id) ? "Read" : "New answer");
+  }
+
+  function linkList(it) {
+    if (!Array.isArray(it.links) || !it.links.length) return null;
+    var links = el("div", "links");
+    it.links.forEach(function (l) {
+      if (!l || !/^https:\/\//.test(str(l.href))) return;
+      var a = el("a", null, str(l.label) || str(l.href));
+      a.href = l.href; a.rel = "noopener noreferrer"; a.target = "_blank";
+      links.appendChild(a);
+    });
+    return links.childNodes.length ? links : null;
+  }
+
+@@INBOX:question_notes@@  function partKey(key) {
+    var m = /^(\d+)([a-z])$/i.exec(str(key));
+    return m ? { part: m[1], letter: m[2].toLowerCase() } : null;
+  }
+
+  function chosenParts(id) {
+    var ch = choices[id] || {}, out = {};
+    if (ch.parts && typeof ch.parts === "object") {
+      Object.keys(ch.parts).forEach(function (p) {
+        var v = str(ch.parts[p]).toLowerCase();
+        if (/^\d+$/.test(p) && /^[a-z]$/.test(v)) out[p] = v;
+      });
+      return out;
+    }
+    str(ch.choice).split(/[\s,]+/).forEach(function (tok) { var k = partKey(tok); if (k) out[k.part] = k.letter; });
+    return out;
+  }
+
+  function partsLine(parts) {
+    return Object.keys(parts).sort(function (a, b) { return a - b; }).map(function (p) { return p + parts[p]; }).join(" ");
+  }
+
+  function multiPartQuestion(c, it, opts) {
+    var id = it._id, picked = chosenParts(id), groups = {}, order = [];
+    opts.forEach(function (o) {
+      var k = partKey(o.key);
+      if (!groups[k.part]) { groups[k.part] = { title: "", options: [] }; order.push(k.part); }
+      if (!groups[k.part].title && str(o.partTitle)) groups[k.part].title = str(o.partTitle);
+      groups[k.part].options.push({ o: o, letter: k.letter });
+    });
+    order.sort(function (a, b) { return a - b; });
+    function save(next, button) {
+      write("choices/" + id, { choice: partsLine(next), parts: next }, button, "Chosen");
+    }
+    order.forEach(function (part) {
+      var g = groups[part];
+      c.appendChild(el("p", "part-title", g.title ? part + ". " + g.title : "Part " + part));
+      var ul = el("ul", "options");
+      g.options.forEach(function (entry) {
+        var o = entry.o, key = str(o.key), isChosen = picked[part] === entry.letter;
+        var li = el("li", isChosen ? "chosen" : (o.recommended ? "rec" : ""));
+        var span = el("span", "opt");
+        span.appendChild(el("span", "key", key + ":"));
+        inline(span, str(o.text));
+        if (o.recommended) { span.appendChild(document.createTextNode(" ")); span.appendChild(el("span", "rec-note", "recommended")); }
+        li.appendChild(span);
+        var b = el("button", isChosen ? "" : (o.recommended && !picked[part] ? "primary" : ""), isChosen ? "Chosen" : "Choose " + key);
+        b.type = "button";
+        b.disabled = isChosen;
+        b.addEventListener("click", function () {
+          var next = chosenParts(id); // read again: another part may have been saved since this was drawn
+          next[part] = entry.letter;
+          save(next, b);
+        });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      c.appendChild(ul);
+      thread(c, it, part);
+      composer(c, it, part);
+    });
+    var rec = {};
+    order.forEach(function (part) {
+      groups[part].options.forEach(function (e) { if (e.o.recommended && !rec[part]) rec[part] = e.letter; });
+    });
+    if (Object.keys(rec).length) {
+      var acts = el("div", "actions");
+      var all = el("button", "", "Choose every recommended option");
+      all.type = "button";
+      all.addEventListener("click", function () {
+        var next = chosenParts(id);
+        Object.keys(rec).forEach(function (p) { next[p] = rec[p]; });
+        save(next, all);
+      });
+      acts.appendChild(all);
+      c.appendChild(acts);
+    }
+    var line = partsLine(picked), missing = order.filter(function (p) { return !picked[p]; });
+    if (line) {
+      var still = missing.length ? " (still to choose: part" + (missing.length > 1 ? "s " : " ") + missing.join(", ") + ")" : "";
+      var at = choices[id] && choices[id].at ? " (" + when(choices[id].at) + ")" : "";
+      c.appendChild(el("p", "notice", "You chose " + line + at + still + ". I act on it when you next message me, even just “inbox”; Copy my answers, above, puts it on one line for chat."));
+    } else if (str(it.defaultNote)) {
+      c.appendChild(el("p", "hint", str(it.defaultNote)));
+    }
+    return true;
+  }
+
+  function questionParts(c, it) {
+    var id = it._id;
+    if (str(it.status) !== "open" || !Array.isArray(it.options)) return;
+    var opts = it.options.filter(function (o) { return o && typeof o === "object" && str(o.key); });
+    if (opts.length && opts.every(function (o) { return partKey(o.key); })) return multiPartQuestion(c, it, opts);
+    var chosen = choices[id] ? str(choices[id].choice) : "";
+    var ul = el("ul", "options");
+    it.options.forEach(function (o) {
+      if (!o || typeof o !== "object") return;
+      var key = str(o.key);
+      var li = el("li", key === chosen ? "chosen" : (o.recommended ? "rec" : ""));
+      var span = el("span", "opt");
+      span.appendChild(el("span", "key", key + ":"));
+      inline(span, str(o.text));
+      if (o.recommended) { span.appendChild(document.createTextNode(" ")); span.appendChild(el("span", "rec-note", "recommended")); }
+      li.appendChild(span);
+      var b = el("button", key === chosen ? "" : (o.recommended && !chosen ? "primary" : ""), key === chosen ? "Chosen" : "Choose " + key);
+      b.type = "button";
+      b.disabled = key === chosen;
+      b.addEventListener("click", function () { write("choices/" + id, { choice: key }, b, "Chosen"); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    if (chosen) {
+      c.appendChild(el("p", "notice", "You chose " + chosen + (choices[id].at ? " (" + when(choices[id].at) + ")" : "") + ". I act on it when you next message me, even just “inbox”; Copy my answers, above, puts it on one line for chat."));
+    } else if (str(it.defaultNote)) {
+      c.appendChild(el("p", "hint", str(it.defaultNote)));
+    }
+  }
+
+  function todoParts(c, it) {
+    var id = it._id, t = todoState(id);
+    if (str(it.status) !== "open" || t === "done" || t === "deleted") return;
+    if (t === "help") {
+      c.appendChild(el("p", "notice", "You asked for help" + (todos[id].at ? " (" + when(todos[id].at) + ")" : "") + ". My answer appears below when I've written it."));
+    }
+    if (str(it.help)) {
+      var h = el("div", "reply");
+      h.appendChild(el("span", "label", "Help"));
+      h.appendChild(formatted(it.help));
+      c.appendChild(h);
+    }
+    var acts = el("div", "actions");
+    var done = el("button", "primary", "Done");
+    done.type = "button";
+    done.addEventListener("click", function () { write("todo/" + id, { status: "done" }, done, "Done"); });
+    var help = el("button", "", t === "help" ? "Help asked" : "Help");
+    help.type = "button";
+    help.disabled = t === "help";
+    help.addEventListener("click", function () { write("todo/" + id, { status: "help" }, help, "Help asked"); });
+    var del = el("button", "quiet", "Delete");
+    del.type = "button";
+    del.addEventListener("click", function () { write("todo/" + id, { status: "deleted" }, del, "Deleted"); });
+    acts.appendChild(done); acts.appendChild(help); acts.appendChild(del);
+    c.appendChild(acts);
+  }
+
+  function commentParts(c, it) {
+    var id = it._id, status = str(it.status), e = edit(id);
+    if (status === "posted") {
+      c.appendChild(el("span", "label", "Posted" + (str(it.postedAt) ? ", " + when(it.postedAt) : "")));
+      c.appendChild(el("p", "posted", str(it.postedText) || (e ? str(e.text) : str(it.draft))));
+      return;
+    }
+    if (status !== "open" || (e && e.skip === true)) {
+      c.appendChild(el("p", "posted", e && str(e.text) ? str(e.text) : str(it.draft)));
+      if (status === "open") {
+        var back = el("button", "", "Put it back");
+        back.type = "button";
+        back.addEventListener("click", function () { write("comments/" + id, { text: e ? str(e.text) : str(it.draft), ready: false, skip: false }, back, "Back in Comments"); });
+        c.appendChild(back);
+      }
+      return;
+    }
+    var saved = e && typeof e.text === "string" ? e.text : str(it.draft);
+    var box = el("div", "composer");
+    box.appendChild(el("span", "label", "The comment, as it will be posted from your account"));
+    var ta = el("textarea");
+    ta.setAttribute("aria-label", "Comment text");
+    ta.value = typeof commentDraft[id] === "string" ? commentDraft[id] : saved;
+    var count = el("span", "words", words(ta.value) + " words");
+    ta.addEventListener("input", function () { commentDraft[id] = ta.value; keepDrafts(); count.textContent = words(ta.value) + " words"; });
+    box.appendChild(ta);
+    box.appendChild(count);
+    var acts = el("div", "actions");
+    var ready = el("button", "primary", e && e.ready === true && typeof commentDraft[id] !== "string" ? "Ready" : "Ready to post");
+    ready.type = "button";
+    ready.addEventListener("click", async function () {
+      if (await write("comments/" + id, { text: ta.value, ready: true, skip: false }, ready, "Ready")) delete commentDraft[id];
+    });
+    var save = el("button", "", "Save, not ready");
+    save.type = "button";
+    save.addEventListener("click", async function () {
+      if (await write("comments/" + id, { text: ta.value, ready: false, skip: false }, save, "Saved")) delete commentDraft[id];
+    });
+    var skip = el("button", "quiet", "Don't post");
+    skip.type = "button";
+    skip.addEventListener("click", function () { write("comments/" + id, { text: ta.value, ready: false, skip: true }, skip, "Not posting"); });
+    acts.appendChild(ready); acts.appendChild(save); acts.appendChild(skip);
+    box.appendChild(acts);
+    box.appendChild(el("p", "hint", e && e.ready === true
+      ? "Marked ready" + (e.at ? " " + when(e.at) : "") + ". Say “post” in chat and I post exactly this text, then link it here."
+      : "Edit it as you like: add your own experience, change anything. Then press Ready to post, and say “post” in chat."));
+    c.appendChild(box);
+  }
+
+  // A reply keeps its place when edited: "sentAt" is when it was first sent, "at" and "editedAt" when it last changed.
+@@INBOX:reply_notes@@  // part given: that part's replies. No part: the card's own replies, plus every part's when the parts aren't shown.
+  function thread(c, it, part, partsShown) {
+    var id = it._id, want = part || "";
+    function mine(p) { return part ? p === want : (partsShown ? p === "" : true); }
+    var msgs = [];
+    replies.forEach(function (r) {
+      if (str(r.item) === id && mine(str(r.part))) msgs.push({ at: str(r.sentAt) || str(r.at), text: str(r.text), yours: true, doc: str(r._id), editedAt: str(r.editedAt), part: str(r.part) });
+    });
+    if (Array.isArray(it.thread)) it.thread.forEach(function (m) { if (m && str(m.text) && mine(str(m.part))) msgs.push({ at: str(m.at), text: str(m.text), yours: false, part: str(m.part) }); });
+    if (!msgs.length) return;
+    msgs.sort(function (a, b) { return a.at.localeCompare(b.at); });
+    var box = el("div", "thread");
+    msgs.forEach(function (m) {
+      var d = el("div", "msg" + (m.yours ? " yours" : ""));
+      d.appendChild(el("span", "who", (m.yours ? "You" : "Claude") + (m.part && !part ? " (part " + m.part + ")" : "") + (when(m.at) ? ", " + when(m.at) : "") +
+        (m.yours && m.editedAt ? " · edited " + when(m.editedAt) : "")));
+      if (m.yours && m.doc && Object.prototype.hasOwnProperty.call(editDraft, m.doc)) {
+        editor(d, id, m);
+      } else if (m.yours) {
+        d.appendChild(el("p", null, m.text));
+        if (m.doc) {
+          var edit = el("button", "quiet small", "Edit");
+          edit.type = "button";
+          edit.setAttribute("aria-label", "Edit this reply");
+          edit.addEventListener("click", function () {
+            editDraft[m.doc] = m.text; render();
+            var t = document.getElementById("edit-" + m.doc); if (t) t.focus();
+          });
+          d.appendChild(edit);
+        }
+      } else {
+        d.appendChild(formatted(m.text));
+      }
+      box.appendChild(d);
+    });
+    c.appendChild(box);
+  }
+
+  // Edits rewrite the same reply document, so both Inboxes and Claude see the new text (the later "at" wins).
+  function editor(d, item, m) {
+    var ta = el("textarea");
+    ta.id = "edit-" + m.doc;
+    ta.setAttribute("aria-label", "Edit your reply");
+    ta.value = str(editDraft[m.doc]);
+    ta.addEventListener("input", function () { editDraft[m.doc] = ta.value; keepDrafts(); });
+    d.appendChild(ta);
+    var acts = el("div", "actions");
+    var save = el("button", "primary", "Save edit");
+    save.type = "button";
+    save.addEventListener("click", async function () {
+      var text = ta.value.trim();
+      if (!text) { ta.focus(); return; }
+      if (text === m.text) { delete editDraft[m.doc]; render(); return; }
+      var data = { item: item, text: text, sentAt: m.at, editedAt: new Date().toISOString() };
+      if (m.part) data.part = m.part;
+      if (await write("replies/" + m.doc, data, save, "Saved")) { delete editDraft[m.doc]; render(); }
+    });
+    var cancel = el("button", "quiet", "Cancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", function () { delete editDraft[m.doc]; render(); });
+    acts.appendChild(save); acts.appendChild(cancel);
+    d.appendChild(acts);
+    d.appendChild(el("p", "hint", "I read an edited reply the same way as a new one, when you next message me."));
+  }
+
+  function composer(c, it, part) {
+    var id = it._id, key = part ? id + "#" + part : id;
+    if (!openReply[key]) {
+      var open = el("button", "quiet", part ? "Reply about part " + part : "Reply");
+      open.type = "button";
+      open.addEventListener("click", function () { openReply[key] = true; render(); var t = document.getElementById("reply-" + key); if (t) t.focus(); });
+      c.appendChild(open);
+      return;
+    }
+    var box = el("div", "composer");
+    var ta = el("textarea");
+    ta.id = "reply-" + key;
+    ta.setAttribute("aria-label", part ? "Your reply about part " + part : "Your reply");
+    ta.placeholder = part ? "Your reply about part " + part : "Your reply, question or answer";
+    ta.value = str(replyDraft[key]);
+    ta.addEventListener("input", function () { replyDraft[key] = ta.value; keepDrafts(); });
+    box.appendChild(ta);
+    var acts = el("div", "actions");
+    var send = el("button", "primary", "Send reply");
+    send.type = "button";
+    send.addEventListener("click", async function () {
+      var text = ta.value.trim();
+      if (!text) { ta.focus(); return; }
+      var data = { item: id, text: text };
+      if (part) data.part = part;
+      if (await write("replies/" + id + "--" + Date.now(), data, send, "Sent")) {
+        delete replyDraft[key]; openReply[key] = false; render();
+      }
+    });
+    var cancel = el("button", "quiet", "Cancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", function () { openReply[key] = false; render(); });
+    acts.appendChild(send); acts.appendChild(cancel);
+    box.appendChild(acts);
+    box.appendChild(el("p", "hint", "I read replies when you next message me, even just “inbox”. Anything that posts in public, releases, spends money or changes your settings still needs your yes in chat."));
+    c.appendChild(box);
+  }
+
+  function card(it) {
+    var kind = str(it.kind), id = it._id;
+    var cls = kind === "todo" ? "todo" : kind === "answer" ? "answer" : kind === "comment" ? "comment" : "question";
+    var c = el("article", "card " + cls);
+    if (kind === "answer" && !isRead(id)) c.classList.add("unread");
+    if (bucket(it) === "archive" && kind !== "answer") c.classList.add("settled");
+    var meta = el("div", "meta");
+    meta.appendChild(pill(it));
+    var t = when(it.askedAt);
+    if (t) meta.appendChild(el("span", null, (kind === "answer" ? "You asked " : kind === "comment" ? "Drafted " : "Asked ") + t));
+    c.appendChild(meta);
+    c.appendChild(el("h2", null, str(it.title)));
+    if (kind === "answer" && str(it.asked)) {
+      var q = el("div", "asked");
+      q.appendChild(el("span", "label", "You asked"));
+      q.appendChild(el("p", null, str(it.asked)));
+      c.appendChild(q);
+    }
+    if (str(it.body)) {
+      if (kind === "answer") {
+        var r = el("div", "reply");
+        r.appendChild(el("span", "label", "My answer"));
+        r.appendChild(formatted(it.body));
+        c.appendChild(r);
+      } else {
+        c.appendChild(formatted(it.body));
+      }
+    }
+    var partsShown = kind === "question" ? questionParts(c, it) === true : false;
+    if (kind === "todo") todoParts(c, it);
+    if (kind === "comment") commentParts(c, it);
+    if (str(it.decision)) c.appendChild(el("p", "decision", "Your answer: " + str(it.decision)));
+    var links = linkList(it);
+    if (links) c.appendChild(links);
+    if (kind === "answer") {
+      var acts = el("div", "actions");
+      var read = isRead(id);
+      var b2 = el("button", read ? "" : "primary", read ? "Move back to Answers" : "Mark read");
+      b2.type = "button";
+      b2.addEventListener("click", function () { write("state/" + id, { read: !read }, b2, read ? "Moved back" : "Read"); });
+      acts.appendChild(b2);
+      c.appendChild(acts);
+    }
+    thread(c, it, "", partsShown);
+    composer(c, it);
+    return c;
+  }
+
+@@INBOX:answer_copy_notes@@  // An "other" choice takes the first line of your newest reply when it reads like choices ("1a 2a 3c 4b").
+  function answerFor(it) {
+    var id = it._id, c = choices[id] ? str(choices[id].choice) : "", num = str(it.num);
+    if (!c || !num) return "";
+    if (c === "defaults") return num + " defaults";
+    if (c === "other") {
+      var mine = replies.filter(function (r) { return str(r.item) === id; })
+        .sort(function (a, b) { return str(b.at).localeCompare(str(a.at)); })[0];
+      var first = mine ? str(mine.text).split("\n")[0].trim() : "";
+      if (first && first.length <= 60 && /^[0-9a-z ,.:;-]+$/i.test(first)) return first.indexOf(num) === 0 ? first : num + " " + first;
+      return num + " (see my reply in the Inbox)";
+    }
+    if (/^\d+[a-z](\s|$)/i.test(c)) return num + " " + c;
+    return num + c;
+  }
+
+  function answersLine(questions) {
+    return questions.filter(function (it) { return it.kind === "question"; })
+      .sort(function (a, b) { return (parseInt(str(a.num), 10) || 0) - (parseInt(str(b.num), 10) || 0); })
+      .map(answerFor).filter(Boolean).join(" ");
+  }
+
+  copyBtn.addEventListener("click", async function () {
+    if (!copyText) return;
+    try {
+      await navigator.clipboard.writeText(copyText);
+      copyBtn.textContent = "Copied";
+      copyHintEl.textContent = "Copied. Paste it into chat. A release counts only when your words are in the chat of the session that runs it.";
+    } catch (e) {
+      var range = document.createRange();
+      range.selectNodeContents(copyLineEl);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      copyBtn.textContent = "Copy my answers";
+      copyHintEl.textContent = "This view won't copy by itself: the line is selected, so copy it with your keyboard or the menu.";
+    }
+  });
+
+  function sortKey(it) { return str(it.askedAt) || str(it.updatedAt); }
+
+  // Typing is never interrupted: while a text box has focus, new data waits until it loses focus.
+  function typing() {
+    var a = document.activeElement;
+    return !!(a && a.tagName === "TEXTAREA" && listEl.contains(a));
+  }
+
+  // The owner's order where he has set one; items he hasn't placed yet follow, in Claude's suggested order.
+  function openPriorities() {
+    return priorities.filter(function (p) { return str(p.status) !== "done"; });
+  }
+  function bySuggestion(a, b) {
+    return (Number(a.suggestedRank) || 999) - (Number(b.suggestedRank) || 999) || str(a.title).localeCompare(str(b.title));
+  }
+  function orderedPriorities() {
+    var open = openPriorities();
+    var mine = orders.priorities && Array.isArray(orders.priorities.ids) ? orders.priorities.ids : [];
+    var byId = new Map(open.map(function (p) { return [p._id, p]; }));
+    var out = [];
+    mine.forEach(function (id) {
+      if (!byId.has(id)) return;
+      var p = byId.get(id);
+      p._unplaced = false;
+      out.push(p);
+      byId.delete(id);
+    });
+    // Items added after the owner last ordered the list go in at Claude's suggested place, marked new, not at the bottom.
+    // One in a locked group goes in among the cards of its group the owner placed: it joins the group, never moves it.
+    var locked = lockedGroups();
+    Array.from(byId.values()).sort(bySuggestion).forEach(function (p) {
+      p._unplaced = mine.length > 0;
+      var at = Math.max(0, Math.min(out.length, (Number(p.suggestedRank) || out.length + 1) - 1));
+      var group = str(p.group), first = -1, last = -1;
+      if (locked.has(group)) out.forEach(function (q, j) { if (str(q.group) === group && !byId.has(q._id)) { if (first < 0) first = j; last = j; } });
+      if (first >= 0) at = Math.max(first, Math.min(at, last + 1));
+      out.splice(at, 0, p);
+    });
+    return out;
+  }
+  function ownOrderSet() {
+    return !!(orders.priorities && Array.isArray(orders.priorities.ids) && orders.priorities.ids.length);
+  }
+  function lockedGroups() {
+    var locked = orders.priorities && orders.priorities.locked;
+    return new Set(Array.isArray(locked) ? locked.filter(function (group) { return str(group); }) : []);
+  }
+  function priorityBlocks(list, locked) {
+    // Gather each locked group where its first open card appears, keeping the members in order.
+    var groups = new Map(), blocks = [];
+    list.forEach(function (p) {
+      var group = str(p.group);
+      if (!locked.has(group)) { blocks.push([p]); return; }
+      if (!groups.has(group)) {
+        var block = [];
+        groups.set(group, block);
+        blocks.push(block);
+      }
+      groups.get(group).push(p);
+    });
+    return blocks;
+  }
+  function priorityNeeds(p) {
+    return Array.isArray(p.needs) ? p.needs.filter(function (id) { return str(id); }) : [];
+  }
+  function dependencyNote(before, after) {
+    var was = new Map(before.map(function (p, i) { return [p._id, i]; }));
+    var now = new Map(after.map(function (p, i) { return [p._id, i]; }));
+    for (var i = 0; i < after.length; i++) {
+      var p = after[i];
+      var need = priorityNeeds(p).find(function (id) {
+        return now.get(id) > i && was.get(id) < was.get(p._id);
+      });
+      if (need) return (str(p.title) || p._id) + " needs " + (str(after[now.get(need)].title) || need) + " first";
+    }
+    return "";
+  }
+  var moving = false, orderNote = "";
+  async function saveOrder(before, after, locked, button, okText) {
+    if (moving) return;
+    var previous = orders.priorities;
+    var data = { ids: after.map(function (p) { return p._id; }), locked: Array.from(locked) };
+    moving = true;
+    try {
+      if (await write("order/priorities", data, button, okText)) {
+        if (orders.priorities === previous) orders.priorities = data;
+        orderNote = dependencyNote(before, after);
+        render();
+      }
+    } finally { moving = false; }
+  }
+  function movePriority(id, action, button) {
+    var locked = lockedGroups();
+    var blocks = priorityBlocks(orderedPriorities(), locked);
+    var from = blocks.findIndex(function (block) { return block.some(function (p) { return p._id === id; }); });
+    var to = { top: 0, up: from - 1, down: from + 1, bottom: blocks.length - 1 }[action];
+    if (from < 0 || to === from || to < 0 || to >= blocks.length) return;
+    var before = blocks.flat();
+    var block = blocks.splice(from, 1)[0];
+    blocks.splice(to, 0, block);
+    saveOrder(before, blocks.flat(), locked, button, "Moved");
+  }
+  function toggleGroup(group, button) {
+    var locked = lockedGroups();
+    var before = priorityBlocks(orderedPriorities(), locked).flat();
+    var unlocking = locked.delete(group);
+    if (!unlocking) locked.add(group);
+    saveOrder(before, priorityBlocks(before, locked).flat(), locked, button, unlocking ? "Unlocked" : "Locked");
+  }
+  function priorityView(list, locked) {
+    var head = el("div", "prio-head");
+    var mineSet = ownOrderSet();
+    head.appendChild(el("p", "hint", mineSet ? "Your order. I work from the top." : "My suggested order. Move anything up or down and I work from the top of yours."));
+    if (mineSet) {
+      var reset = el("button", "quiet", "Use my suggested order");
+      reset.type = "button";
+      reset.addEventListener("click", function () {
+        var currentLocks = lockedGroups();
+        var before = priorityBlocks(orderedPriorities(), currentLocks).flat();
+        var suggested = priorityBlocks(openPriorities().sort(bySuggestion), currentLocks).flat();
+        saveOrder(before, suggested, currentLocks, reset, "Done");
+      });
+      head.appendChild(reset);
+    }
+    listEl.appendChild(head);
+    if (list.length === 0) { listEl.appendChild(el("p", "empty", "Nothing on the list.")); return; }
+    if (orderNote) {
+      var note = el("p", "notice", orderNote);
+      note.setAttribute("role", "status");
+      listEl.appendChild(note);
+    }
+    var titles = new Map(priorities.map(function (p) { return [p._id, str(p.title)]; }));
+    var ol = el("ol", "prio");
+    list.forEach(function (p, i) {
+      var li = el("li");
+      li.appendChild(el("span", "rank", String(i + 1)));
+      var body = el("div", "body");
+      body.appendChild(el("h2", null, str(p.title)));
+      var group = str(p.group);
+      var isLocked = locked.has(group);
+      if (group) {
+        var meta = el("div", "meta");
+        meta.appendChild(el("span", "pill", group));
+        var lock = el("button", "quiet", isLocked ? "Locked" : "Lock");
+        lock.type = "button";
+        lock.setAttribute("aria-label", "Lock group " + group);
+        lock.setAttribute("aria-pressed", String(isLocked));
+        lock.addEventListener("click", function () { toggleGroup(group, lock); });
+        meta.appendChild(lock);
+        body.appendChild(meta);
+      }
+      var needs = priorityNeeds(p);
+      if (needs.length) body.appendChild(el("p", "facts", "Needs first: " + needs.map(function (id) { return titles.get(id) || id; }).join(", ")));
+      var facts = [str(p.facts)];
+      var mineRank = Number(p.suggestedRank);
+      if (p._unplaced) facts.unshift("new since you last ordered the list");
+      if (mineSet && mineRank && mineRank !== i + 1) facts.push("my suggestion: number " + mineRank);
+      if (facts.filter(Boolean).length) body.appendChild(el("p", "facts", facts.filter(Boolean).join(" · ")));
+      if (str(p.why)) body.appendChild(el("p", "why", str(p.why)));
+      if (str(p.suggestion)) body.appendChild(el("p", "suggest", "My suggestion: " + str(p.suggestion)));
+      var links = linkList(p);
+      if (links) body.appendChild(links);
+      var moves = el("div", "moves");
+      var atTop = i === 0 || (isLocked && group === str(list[0].group));
+      var atBottom = i === list.length - 1 || (isLocked && group === str(list[list.length - 1].group));
+      [["Top", "top", "Move to the top", atTop], ["↑", "up", "Move up one", atTop],
+        ["↓", "down", "Move down one", atBottom], ["Bottom", "bottom", "Move to the bottom", atBottom]].forEach(function (m) {
+        var b = el("button", m[0].length > 1 ? "quiet" : "", m[0]);
+        b.type = "button";
+        b.setAttribute("aria-label", m[2] + ": " + str(p.title));
+        b.disabled = m[3];
+        b.addEventListener("click", function () { movePriority(p._id, m[1], b); });
+        moves.appendChild(b);
+      });
+      body.appendChild(moves);
+      thread(body, p, "", false);
+      composer(body, p);
+      li.appendChild(body);
+      ol.appendChild(li);
+    });
+    listEl.appendChild(ol);
+    var done = priorities.filter(function (p) { return str(p.status) === "done"; });
+    if (done.length) {
+      listEl.appendChild(el("p", "hint", "Done: " + done.map(function (p) { return str(p.title); }).join(" · ")));
+    }
+  }
+
+@@INBOX:view_code@@  function render() {
+    keepDrafts();
+    if (typing()) { pending = true; return; }
+    pending = false;
+    var v = view();
+    VIEWS.forEach(function (name) {
+      var a = document.getElementById("tab-" + name);
+      if (name === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    var groups = { questions: [], answers: [], comments: [], archive: [] };
+    items.forEach(function (it) { groups[bucket(it)].push(it); });
+    groups.questions.sort(function (a, b) {
+      var ka = a.kind === "question" ? 0 : 1, kb = b.kind === "question" ? 0 : 1;
+      return ka - kb || sortKey(a).localeCompare(sortKey(b));
+    });
+    groups.answers.sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b)); });
+    groups.comments.sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b)); });
+    groups.archive.sort(function (a, b) { return str(b.updatedAt || b.askedAt).localeCompare(str(a.updatedAt || a.askedAt)); });
+    var qn = groups.questions.filter(function (i) { return i.kind === "question"; }).length;
+    var tn = groups.questions.length - qn;
+    ["questions", "answers", "comments", "archive"].forEach(function (name) {
+      var n = groups[name].length;
+      var countEl = document.getElementById("count-" + name);
+      countEl.textContent = String(n);
+      countEl.className = "count" + (n && name !== "archive" ? "" : " zero");
+    });
+@@INBOX:counts@@    var locked = lockedGroups();
+    var openP = priorityBlocks(orderedPriorities(), locked).flat();
+    var pc = document.getElementById("count-priorities");
+    pc.textContent = String(openP.length);
+    pc.className = "count" + (openP.length ? "" : " zero");
+    if (openP.length) {
+      nextEl.textContent = "";
+      nextEl.appendChild(document.createTextNode("Next up: " + openP.slice(0, 3).map(function (p, i) { return (i + 1) + ". " + str(p.title); }).join("  ·  ") + "  "));
+      var reorder = el("a", null, "reorder");
+      reorder.href = "#priorities";
+      nextEl.appendChild(reorder);
+      nextEl.hidden = false;
+    } else {
+      nextEl.hidden = true;
+    }
+    var sync = metas.sync || null;
+    if (sync && when(sync.at)) {
+@@INBOX:sync_status@@      syncedEl.hidden = false;
+    } else {
+      syncedEl.hidden = true;
+    }
+    if (loaded) {
+      summaryEl.textContent = (qn === 0 ? "No questions" : qn + (qn === 1 ? " question" : " questions")) + " · " +
+        (tn === 0 ? "nothing to do" : tn + (tn === 1 ? " thing to do" : " things to do")) + " · " +
+        groups.answers.length + (groups.answers.length === 1 ? " unread answer" : " unread answers") + " · " +
+        groups.comments.length + (groups.comments.length === 1 ? " comment to post" : " comments to post") +
+@@INBOX:summary@@        (stale ? " · may be out of date" : "");
+    }
+    toolsEl.textContent = v === "priorities" ? "What I work on, in order. Move items with the buttons; your order is saved here at once."
+      : v === "questions" ? "Choose an answer here or in chat (for example @@INBOX:question_example@@). To-dos have Done, Help and Delete. Decided questions move to the Archive."
+      : v === "answers" ? "Oldest first, each beside what you asked. Mark one read and it moves to the Archive. Reply on any card."
+@@INBOX:tools@@      : v === "comments" ? "Fact-check comments for YouTube videos. Edit each one, press Ready to post, then say “post” in chat."
+      : "Decided questions, finished to-dos, posted comments and answers you've read, newest first.";
+    var line = loaded ? answersLine(groups.questions) : "";
+    if (line !== copyText) { copyText = line; copyLineEl.textContent = line; copyBtn.textContent = "Copy my answers"; }
+    copybarEl.hidden = !(v === "questions" && line);
+    listEl.textContent = "";
+    if (v === "priorities") {
+      if (!loaded) { listEl.appendChild(el("p", "status", stale ? "Your inbox can't be reached yet. It will appear when the connection answers." : "Loading…")); return; }
+      priorityView(openP, locked);
+      return;
+    }
+    if (!loaded) { listEl.appendChild(el("p", "status", stale ? "Your inbox can't be reached yet. It will appear when the connection answers." : "Loading…")); return; }
+@@INBOX:render_view@@    var shown = groups[v];
+    if (shown.length === 0) {
+      listEl.appendChild(el("p", "empty", v === "questions" ? "Nothing is waiting for you." : v === "answers" ? "No unread answers." : v === "comments" ? "No comments waiting." : "The archive is empty."));
+      return;
+    }
+    shown.forEach(function (it) { listEl.appendChild(card(it)); });
+  }
+
+  window.addEventListener("hashchange", render);
+  listEl.addEventListener("focusout", function () {
+    setTimeout(function () {
+      var a = document.activeElement;
+      var onButton = !!(a && a.tagName === "BUTTON" && listEl.contains(a));
+      if (pending && !typing() && !onButton) render();
+    }, 400);
+  });
+  render();
+
+  var timer = setTimeout(function () { stale = true; render(); }, 10000);
+
+  function watch(name, apply) {
+    db.collection(name).onSnapshot(function (snap) {
+      apply(snap.docs.filter(function (d) { return d.exists; }));
+      if (name === "items") {
+        loaded = true;
+        if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); stale = false; }
+      }
+      render();
+    }, function () {
+      if (name === "items") { clearTimeout(timer); stale = true; loaded = true; render(); }
+    });
+  }
+
+  function byId(docs) { var o = {}; docs.forEach(function (d) { o[d.id] = d.data() || {}; }); return o; }
+
+  (async function start() {
+    var cap = null;
+    try { cap = window.claude && typeof window.claude.use === "function" ? await window.claude.use("db") : null; } catch (e) { cap = null; }
+    if (!cap) {
+      clearTimeout(timer);
+      listEl.textContent = "";
+      listEl.appendChild(el("p", "status", "Sign in to claude.ai to see your inbox."));
+      summaryEl.textContent = "Your inbox needs you signed in.";
+      return;
+    }
+    db = cap;
+    watch("items", function (docs) {
+      items = docs.map(function (d) { var data = Object.assign({}, d.data() || {}); data._id = d.id; return data; });
+    });
+    watch("state", function (docs) { states = byId(docs); });
+    watch("choices", function (docs) { choices = byId(docs); });
+    watch("todo", function (docs) { todos = byId(docs); });
+    watch("comments", function (docs) { edits = byId(docs); });
+    watch("replies", function (docs) { replies = docs.map(function (d) { var r = Object.assign({}, d.data() || {}); r._id = d.id; return r; }); });
+    watch("meta", function (docs) { metas = byId(docs); });
+    watch("priorities", function (docs) {
+      priorities = docs.map(function (d) { var data = Object.assign({}, d.data() || {}); data._id = d.id; return data; });
+    });
+    watch("order", function (docs) { orders = byId(docs); });
+@@INBOX:watches@@  })();
+})();
+</script>

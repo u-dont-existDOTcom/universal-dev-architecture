@@ -1,7 +1,7 @@
 {
   "catalog_sha256": "1b0ed61674b2a7eb44982be6f6292d2db2bd64c9226cca192b1b94bab2f7c85c",
   "compiler_sha256": "7ea7e14d49c8e2d10a5c015119a71b4457392fb6090a30f4cb38c9777be10509",
-  "content_sha256": "a3a54ad3a1d4d86dc9c9bc2925b3ed5d36a727f6eb5b7470a9968cf497f2cac3",
+  "content_sha256": "f7c05bc2fdd8d2ac2cc66adce1dd67e08bf364747aa756ac38729d81ad1b4876",
   "entries": [
     {
       "extracted_sha256": "484176b3cf4d591458a300525ec7c0d34177dc35fa0e8b954b0be08f1347e49a",
@@ -3118,9 +3118,9 @@
     {
       "extracted_sha256": "a6175a97170b44fbc07939ded04e3240fb948551d4d8e5969457305b7688291f",
       "extracted_utf8_bytes": 488,
-      "git_blob_sha1": "2244fc3bad19df146659c76f558c61ab319a79e5",
+      "git_blob_sha1": "44df36af4bb95fb69a8d647782450102e64ba792",
       "path": "patterns/worker-directive-delivery-and-chat-output-budget.md",
-      "repository_revision": "BLOB:2244fc3bad19df146659c76f558c61ab319a79e5",
+      "repository_revision": "BLOB:44df36af4bb95fb69a8d647782450102e64ba792",
       "rule_id": "uda.worker-directive.same-turn-delivery",
       "selectors": [
         {

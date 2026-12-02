@@ -47,6 +47,22 @@ after the reasoning chat has already selected worker execution as the next step.
 
 This rule does not transfer reasoning authority to Codex. Chat still owns methodology, architecture, strategy, substantive judgment, and directive composition under the existing Chat-led reasoning / Codex-execution rules.
 
+### Detail of GPT work handoffs (owner, 2026-12-01 and 2026-12-02)
+
+Owner, 2026-12-01: "make sure if there's substantial work to be done you always give me work handoffs for GPT to do it (but you do the more complex reasoning and review)". Owner, 2026-12-02, on instructions one lane wrote and another lane's brief ones: "i liked how detailed your instructions were". For this owner, substantial execution (builds, fix rounds, deploys, multi-file mechanical changes) goes to GPT as a work handoff file the lane gives him; the lane keeps the design, the review, the owner's questions and the merges.
+
+A handoff that names a task and a link is too thin: GPT starts without the lane's context and guesses. Each handoff is a file the owner can open (for example in the private owner-pages repository), and it carries:
+
+1. **Who and where:** the executor (Work mode, or Codex on the owner's machine when it needs his files, his server or a private repository) and why; the repository, branch and checkout; the exact starting state (head commit, what moved on the base since).
+2. **The goal and its authority:** one paragraph, with the owner's decision it carries (question number, date, his words).
+3. **Each change as its own item:** the problem, with file and line pointers and the reviewer's finding where there is one; the fix; and the tests that must fail without it.
+4. **Do not:** the scope limit, the live systems not to touch, how secrets are handled (never printed or committed), no merge, and no model calls unless the job is one.
+5. **Phases and stops:** before any irreversible or outward step (a deploy, a server change, a merge, a publication), a stop with a report for the lane's review, and the exact words the owner gives GPT to continue.
+6. **Verification:** the commands exactly as to run them, with known flaky or environment-bound tests named.
+7. **The report:** where to write it, and what it lists: head commit, for each item what changed and which tests pin it, test counts, each check by name, and what could not be done.
+
+Length follows the job: a one-line fix stays short. But no part is dropped for a consequential change, and the lane reviews GPT's report against these parts before anything merges or goes live.
+
 ## Same-turn worker-handoff closure
 
 Before ending a turn in which Codex/Work execution is the selected next action, verify one of these terminal conditions:
