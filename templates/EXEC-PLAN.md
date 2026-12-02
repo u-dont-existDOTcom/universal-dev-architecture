@@ -32,6 +32,7 @@ For non-trivial software testing, follow `patterns/test-efficiency-and-verificat
 - **Focused tests:** smallest behavior-specific checks used in the edit/debug loop
 - **Affected-test selection:** project-native impact analysis, dependency/package selection, coverage-based selection, or explicit rationale
 - **Full-suite checkpoint trigger(s):** baseline / integration-boundary / high-risk-change / pre-commit / pre-pr / pre-handoff / release-gate / ci / owner-request
+- **Full-suite runner and evidence:** existing authorized hosted CI with required checks, exact candidate revision, and run result / local run with reason, overlap check, and worker limit
 - **Mutation-testing trigger:** test-quality-change / high-risk-logic / survivor-followup / explicit-owner / release-gate / not applicable
 - **Redundant-green rule:** unchanged green full/mutation runs are skipped unless a material force-rerun reason is recorded
 - **Completion metrics:** task wall time; test wall time/share; scope breakdown; failure-discovering runs; full/mutation time; forced redundant-green time; redundant runs skipped and estimated time avoided

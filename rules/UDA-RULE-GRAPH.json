@@ -108,7 +108,7 @@
       "rule_id": "test-efficiency-and-verification-budget",
       "canonical_path": "patterns/test-efficiency-and-verification-budget.md",
       "status": "active",
-      "trigger": "Non-trivial software work may run repeated tests with material wall-time cost.",
+      "trigger": "Repeated tests may have material wall-time cost or a full suite may strain the workstation.",
       "requires": [
         "development-assurance-lanes"
       ],
