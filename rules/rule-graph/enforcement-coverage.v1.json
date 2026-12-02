@@ -10289,6 +10289,51 @@
         "next_step": "Register the turn-start, pre-long-run and pre-final triggers as task-time obligations; admit the advice line only with a recorded C, F and S reading, the computed level, the named gate result and the handoff path; keep the saving levels advisory with no cost-triggered stop.",
         "trigger_frequency": "EVERY_TURN"
       }
+    },
+    {
+      "id": "patterns/owner-inbox-core.md",
+      "kind": "pattern",
+      "indexed": true,
+      "disposition": "WORKFLOW_ONLY",
+      "behavioral": true,
+      "activation_route": {
+        "kind": "INDEX_TRIGGER",
+        "detail": "When a lane keeps, changes, rebuilds or syncs an owner Inbox page"
+      },
+      "actors": [
+        "owner Inbox lane"
+      ],
+      "phases": [
+        "pre-action",
+        "publication",
+        "persistence"
+      ],
+      "destinations": [
+        "generated Inbox page",
+        "active Inbox artifact",
+        "private lane record"
+      ],
+      "enforcement_types": [
+        "unobserved"
+      ],
+      "task_time_records": [],
+      "graph_node": null,
+      "evidence": [
+        {
+          "path": "patterns/owner-inbox-core.md",
+          "class": "TEXT_PRESENCE"
+        },
+        {
+          "path": "LESSON-INDEX.md",
+          "class": "ROUTING"
+        },
+        {
+          "path": "tests/test_owner_inbox.py",
+          "class": "BEHAVIORAL_REGRESSION"
+        }
+      ],
+      "exception_reason": "The lane compares the version on its active Inbox artifact and republishes through that account. UDA tests can build and sync a fixture, but cannot see an account's artifact or confirm what a lane published.",
+      "review_notes": "Owner request on 2026-12-02 for a shared core. The fixture tests cover the builder and shared sync tool. Actual publishing remains a lane action."
     }
   ]
 }
