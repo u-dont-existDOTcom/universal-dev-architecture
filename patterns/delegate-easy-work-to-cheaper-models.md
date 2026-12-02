@@ -2,7 +2,7 @@
 
 ## Status
 
-Current universal pattern. Origin: **OWNER** instruction, 2026-09-29: "the highest intelligence settings/models should farm out the easy work to lower models if easy and quick to do that. so for claude opus max for example it should farm easy stuff out to sonnet or codex if it would save a lot of tokens... codex has fairly high intelligence compared to sonnet while still being cheap (except astra) but sometimes claude is easier to continue in claude etc ... i notice i'm having to give these instructions to each worker".
+Current universal pattern. Origin: **OWNER** instruction, 2026-09-29: "the highest intelligence settings/models should farm out the easy work to lower models if easy and quick to do that. so for claude opus max for example it should farm easy stuff out to sonnet or codex if it would save a lot of tokens... codex has fairly high intelligence compared to sonnet while still being cheap (except astra) but sometimes claude is easier to continue in claude etc ... i notice i'm having to give these instructions to each worker". Refined by the **OWNER**, 2026-12-02: "yes use codex for the stuff it can do, avoid using my claude credits for easy work, that should be a uda rule".
 
 ## Problem
 
@@ -32,6 +32,7 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
    - the piece needs little judgment, or the judgment is already made and written into the brief;
    - the piece would use much more top-tier allowance than writing the brief and checking the result.
    Before Chat delegates any piece to Work/Codex, apply the current-turn direct-capability preflight in `patterns/chat-work-execution-routing-threshold.md` for that bounded action. If Chat can reliably execute it with its authorized tools, keep it in Chat even when delegation would save allowance.
+   That preflight is for ChatGPT Chat handing work to Work/Codex. A Claude session follows the owner's rule of 2026-12-02 instead: Claude's allowance is the scarce one, so easy work that Codex can do goes to Codex even when Claude could do it, unless rule 3 says to keep it.
 3. **Keep it when continuing is cheaper.** Keep a piece when:
    - the context is already loaded and the change is small;
    - judgment and execution are interleaved, as in hard debugging or design exploration;
@@ -39,7 +40,7 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
    - the material may not go to that model or provider;
    - or checking the result would cost about as much as doing it.
 4. **Pick the cheapest sufficient delegate.** Current bindings (update them when models or prices change):
-   - Inside a Claude session: a Sonnet subagent for moderate, well-scoped work that is easier to continue in Claude (same tools, skills and files), and a Haiku subagent for trivial sweeps and extraction.
+   - Inside a Claude session: Codex first, for any easy piece it can do (searching, fetching and collecting data, bulk reading, scripts, mechanical edits, test runs, formatting), run where Codex is installed (for example `codex exec` on a machine the session can reach) at Low or Medium effort. A Sonnet subagent is only for moderate, well-scoped work that needs the session's own tools, skills or files, and a Haiku subagent only for trivial sweeps and extraction that need them; both still spend Claude allowance, so neither is the default for easy work. When Codex can't be reached, say so in the task record and use the cheapest Claude subagent that fits.
    - Repository code and tests: Codex at the current Sol model, following `patterns/work-model-and-effort-routing.md`: Low or Medium for simple or ordinary work, Sol High only for the ladder's intermediate tier below `GENUINELY_DIFFICULT`, and Sol XHigh first for `GENUINELY_DIFFICULT` work during the active calibration. Don't delegate to GPT-6 Astra; it is expensive, and the Work ladder keeps it as the challenger after a qualified failure.
    - ChatGPT Chat to Work: the ladder in `patterns/work-model-and-effort-routing.md`.
    - Prefer the provider whose allowance is known to be less constrained. A non-ephemeral Codex run records plan usage in its session `rate_limits` (percent used, window and reset time); Claude Code 2.1.285 has no plan-usage command, so use an owner report or a usage-limit error (reset time).
@@ -56,7 +57,7 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
 
 ## Requirement-accretion declaration
 
-- Origin: `OWNER` (2026-09-29).
+- Origin: `OWNER` (2026-09-29; Claude sessions send easy work to Codex first, 2026-12-02).
 - Decision it changes: which model does each piece of a task, and whether top-tier allowance is spent on execution residue.
 - Why the simpler standard is insufficient: the existing routing covers ChatGPT Chat and Work only. Claude reasoning supervisors lacked a cross-provider rule, and top-tier Codex workers lacked an explicit route for candidate subtasks, so the owner repeated the instruction to each worker.
 - Why it is scoped: it applies only when a piece is well-specified and the saving is large. It preserves the existing Chat/Work admission gate and controlled-trial comparison boundary.
@@ -64,3 +65,5 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
 ## Example (NON_UNIVERSAL / EXAMPLE_OWNER_DEPLOYMENT)
 
 On 2026-09-28 and 2026-09-29, Claude Opus at max effort designed fixes and judged review findings. The owner's laptop runner gave the implementation to Codex (GPT-6 Sol, extra high): the edits, the tests and the gate runs. Opus then checked the results against the gates and the diff. Small edits in files Opus already had open stayed with Opus, because briefing them would have cost more than making them.
+
+On 2026-12-02, a Claude Opus session planning Pangram data work gave the data collection (fetching an article and its guides, collecting research and forum paragraphs with their licences) to Codex on the owner's laptop at Medium effort, and kept the experiment design and the reading of results.
