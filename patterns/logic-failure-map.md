@@ -95,6 +95,7 @@ The multi-agent rows use the Multi-Agent System Failure Taxonomy (MAST): 14 fail
 | LF-6.7 | A self-updating launcher continues under its old controlling code after fetching a new version. | Compare the fetched controlling code; if it changed, re-execute once before downstream work. | `patterns/self-updating-launcher-reexec.md` | |
 | LF-6.8 | An external operation never settles while holding a queue slot, lock, pending entry or memory budget. | Enforce an independent operation deadline, cancel/contain the real resource, fence late work and prove successor recovery. | `patterns/bounded-external-work-and-queue-recovery.md` | |
 | LF-6.9 | A safety layer cuts the agent's output, and the agent retries it or produces the same content another way: another tool, smaller pieces, rewording or masking, a script copying the same passages, another model. | Did the task need that text in the output at all? From the start, point to unchanged text and copy the owner's text by script; after a cut, the cut output goes to the owner. | `patterns/safety-layer-cuts.md` | |
+| LF-6.10 | Shared Inbox fixes reach only the lane that edited its copy. | Build from the shared core and compare the active artifact's version at the Inbox step. | `patterns/owner-inbox-core.md` | |
 
 ### 7. Checking
 
