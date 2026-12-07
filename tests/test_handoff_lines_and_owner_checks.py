@@ -40,12 +40,12 @@ class HandoffLinesInNewChatsTests(unittest.TestCase):
     def test_root_carries_both_last_lines_with_the_other_every_turn_rules(self):
         agents = read("AGENTS.md")
         invariants = agents.split("## Per-turn bootstrap invariants\n", 1)[1].split("\n## ", 1)[0]
-        line = ("**Last lines, every turn (owner, 2026-11-08 and 2026-11-27):** in this repository's owner's project work, every "
-                "final answer, on a new chat's first turn too, ends with one `GH handoff:` line as the last line, which is also the "
-                "handoff for his other account; a separate resume line comes just before it only when it names a local note updated "
-                "this turn, such as one on his laptop, never a second GitHub link; a line that can't be saved says so instead of being "
-                "left out; a self-contained answer, such as a translation, needs none: `patterns/cross-account-continuity.md` (rule 5), "
-                "`patterns/owner-requested-terminal-github-handoff.md`.")
+        # 2026-12-07: his handoff notes are GitHub files, so the root names one line and no separate resume line.
+        line = ("**Last line, every turn (owner, 2026-11-08, 2026-11-27 and 2026-12-07):** in this repository's owner's project work, "
+                "every final answer, on a new chat's first turn too, ends with one `GH handoff:` line as the last line, which is also the "
+                "handoff for his other account; his handoff notes are GitHub files, so no separate resume line comes before it; a line "
+                "that can't be saved says so instead of being left out; a self-contained answer, such as a translation, needs none: "
+                "`patterns/cross-account-continuity.md` (rule 5), `patterns/owner-requested-terminal-github-handoff.md`.")
         self.assertEqual(invariants.count(line), 1)
         # The root still sends task rules to patterns; this is a per-turn output rule, like the timestamp.
         self.assertIn("a new task rule adds a pattern and an index entry, never a root line.", agents)
@@ -56,7 +56,7 @@ class HandoffLinesInNewChatsTests(unittest.TestCase):
             f"and on 2026-11-08 (\"{LINES_STATEMENT}\")",
             "**A new chat's first turn counts.** A chat that changes, saves or plans project work starts work that can go on "
             "in a later turn or in his other account, so its first reply ends with the line too.",
-            "(for this owner, the account resume line of `patterns/cross-account-continuity.md`, rule 5)",
+            "(for this owner, none since 2026-12-07: his handoff notes are GitHub files, so his account resume line is this line, `patterns/cross-account-continuity.md`, rule 5)",
             "the line was reachable only through the lesson index, while the timestamp rule a reply opens with sits in root `AGENTS.md`",
         ):
             with self.subTest(phrase=phrase[:60]):
@@ -68,20 +68,19 @@ class HandoffLinesInNewChatsTests(unittest.TestCase):
     def test_the_resume_line_ends_every_reply(self):
         pattern = read(ACCOUNTS)
         for phrase in (
-            "5. **The resume line ends every reply, as one line where one will do (owner rule).**",
+            "5. **One `GH handoff:` line ends every reply (owner rule).**",
             f"(\"{LINES_STATEMENT}\")",
-            "every final answer, a new chat's first turn included, ends like this:",
+            "every final answer, a new chat's first turn included, ends with one line:",
             "What the `GH handoff:` line links, and what it says when nothing can be verified, follow that pattern's rules 2 to 5.",
             "A self-contained answer, such as a translation or a quick fact, needs no line.",
         ):
             with self.subTest(phrase=phrase[:60]):
                 self.assertIn(phrase, pattern)
-        self.assertIn("which also ends every final answer in his project work (a new chat's first turn included): "
-                      "as the `GH handoff:` line itself when it links the GitHub checkpoint, or just before that line when it names a local "
-                      "note updated that turn, never two GitHub links.", index_entry(ACCOUNTS))
+        self.assertIn("the resume line is the one `GH handoff:` line that ends every final answer in his project work "
+                      "(a new chat's first turn included), never a second line.", index_entry(ACCOUNTS))
         docs = read("docs/INDEX.md")
-        self.assertIn("ends with one GH handoff line, which is also the handoff for his other account (a separate resume line comes "
-                      "before it only when it names a local note updated that turn, such as a laptop note, never a second GitHub link)", docs)
+        self.assertIn("ends with one GH handoff line, which is also the handoff for his other account (his handoff notes are GitHub "
+                      "files since 2026-12-07, so no separate resume line comes before it)", docs)
 
 
 class OneHandoffLineTests(unittest.TestCase):
@@ -91,27 +90,23 @@ class OneHandoffLineTests(unittest.TestCase):
         pattern = read(ACCOUNTS)
         for phrase in (
             f"On 2026-11-27 he reported the opposite problem (\"{ONE_LINE_STATEMENT}\")",
-            "- **One line when the resume line links the GitHub checkpoint.** Then the resume line is the `GH handoff:` line",
-            "`GH handoff: Continue my <work name> work: read <link to the checkpoint> — Next: <one specific safe action>` for open work; completed work uses that pattern's `Closed:` form (its rule 3).",
-            "- **Two lines only for a local note.**",
-            "which links the checkpoint as that pattern's rules 2 and 4 say (the note's GitHub copy when that copy is the checkpoint), naming a failed save in the same line.",
-            # The first step goes in Next, and a failed local-note update is disclosed on the line.
+            # 2026-12-07: every handoff note is a GitHub file, so the ending is always one line.
+            "Since 2026-12-07 every handoff note is a GitHub file (rule 3), so the resume line always links GitHub and is always the `GH handoff:` line itself.",
+            "- **Open work:** `GH handoff: Continue my <work name> work: read <link to the handoff note or checkpoint> — Next: <one specific safe action>`. Completed work uses that pattern's `Closed:` form (its rule 3).",
+            # The first step goes in Next.
             "Any step the next session takes first goes in its `Next`",
-            # A failed local-note update is disclosed in every form, the link-free one included.
-            "Whenever a required local note couldn't be updated, the ending says so, whatever form the `GH handoff:` line takes, the link-free one included.",
             # Next reflects the current state even when an older checkpoint is linked after a failed save.
-            "Its `Next` reflects the current verified state, not only the linked checkpoint's, and a failed save is named in the same line.",
-            # An updated local note with no verifiable GitHub checkpoint keeps its line above the link-free GH handoff line.
-            "When the note was updated but no GitHub checkpoint can be verified this turn, the resume line still comes first, and the `GH handoff:` line is that pattern's link-free line.",
-            "A resume line never carries a second GitHub link.",
-            "- **Never two lines that link the same file.**",
+            "Its `Next` reflects the current verified state, not only the linked file's, and a failed save is named in the same line.",
+            "- **Nothing verifiable:** when neither the note nor a checkpoint can be saved or verified this turn, the line is that pattern's link-free line, which names what failed.",
+            "- **Never a second line.** No separate resume line comes before it, and never two lines that link the same file.",
         ):
             with self.subTest(phrase=phrase[:60]):
                 self.assertIn(phrase, pattern)
         self.assertNotIn("the line says so and names the Git checkpoint instead", pattern)
         # The GitHub-only example is itself the GH handoff line; the old example was a resume line linking the checkpoint.
-        self.assertIn('ends with the one combined line: "GH handoff: Continue my <work name> work: read <link to the Git checkpoint> '
-                      '— Next: <the next action as of now>" while the work is open.', pattern)
+        self.assertNotIn("- **Two lines only for a local note.**", pattern)
+        self.assertIn('Each reply in open work ends with the one line: "GH handoff: Continue my <work name> work: read <link to the note '
+                      'in owner-pages> — Next: <the next action as of now>".', pattern)
         self.assertNotIn('"Continue my <work name> work: read <link to the Git checkpoint> and carry on from its next step', pattern)
         self.assertNotIn("START HERE", pattern)
 
@@ -125,8 +120,9 @@ class OneHandoffLineTests(unittest.TestCase):
             "Never end with two GitHub links: a separate resume line stays only when it names a local note updated this turn, such as one on the owner's computer.",
             "(for a complete workstream, rule 3's `Closed:` form instead)",
             # The final check: a separate resume line only for a local note, and one GitHub link at most, on one line or two.
-            "for this owner, any separate resume line before it names only a local note updated this turn, never a GitHub file; the handoff ending (any resume line and the GH handoff line) carries at most one GitHub link, while citations and links earlier in the reply are unaffected;",
-            "Since 2026-11-27 it carries one `GH handoff:` line, with a separate resume line only for a local note updated that turn (rule 2).",
+            "for this owner, no separate resume line comes before it, since his handoff notes are GitHub files (other owners: any separate resume line names only a local note updated this turn, never a GitHub file); the handoff ending (any resume line and the GH handoff line) carries at most one GitHub link, while citations and links earlier in the reply are unaffected;",
+            "This owner keeps no local notes since 2026-12-07, so his ending is always this one line.",
+            "Since 2026-11-27 it carries one `GH handoff:` line, with a separate resume line only for a local note updated that turn (rule 2); since 2026-12-07 this owner's notes are GitHub files, so his ending is the one line.",
         ):
             with self.subTest(phrase=phrase[:60]):
                 self.assertIn(phrase, pattern)
@@ -139,7 +135,7 @@ class OneHandoffLineTests(unittest.TestCase):
         )
         for phrase in main_rules:
             self.assertIn(phrase, pattern)
-        self.assertIn("merged into one line when that resume line links the same checkpoint", index_entry(GH))
+        self.assertIn("for this owner none since 2026-12-07: his handoff notes are GitHub files", index_entry(GH))
         self.assertTrue(index_entry(GH).split(" — ", 1)[1].startswith(coverage(GH)["activation_route"]["detail"]))
 
     def test_record(self):

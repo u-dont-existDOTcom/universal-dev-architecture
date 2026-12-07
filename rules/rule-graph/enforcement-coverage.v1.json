@@ -3547,7 +3547,7 @@
       "destinations": [
         "Git successor checkpoint, obligations and owner decisions",
         "authoritative OWNER-QUESTIONS.md in Git",
-        "owner local handoff note and folder index"
+        "owner handoff note and folder index in a private GitHub repository"
       ],
       "enforcement_types": [
         "unobserved"
@@ -10334,6 +10334,52 @@
       ],
       "exception_reason": "The lane compares the version on its active Inbox artifact and republishes through that account. UDA tests can build and sync a fixture, but cannot see an account's artifact or confirm what a lane published.",
       "review_notes": "Owner request on 2026-12-02 for a shared core. The fixture tests cover the builder and shared sync tool. Actual publishing remains a lane action."
+    },
+    {
+      "id": "patterns/lane-objective-anchoring.md",
+      "kind": "pattern",
+      "indexed": true,
+      "disposition": "WORKFLOW_ONLY",
+      "behavioral": true,
+      "activation_route": {
+        "kind": "INDEX_TRIGGER",
+        "detail": "When a session works in one of several lanes that share repositories, chats or memory: at each turn start, after compaction or a resume, and before writing the lane's files"
+      },
+      "actors": [
+        "reasoning agent",
+        "repository research or engineering worker",
+        "execution worker"
+      ],
+      "phases": [
+        "pre-action",
+        "handoff",
+        "final-delivery"
+      ],
+      "destinations": [
+        "the lane card in the lane's checkpoint or handoff note",
+        "the lane's own files, branches and pull request descriptions"
+      ],
+      "enforcement_types": [
+        "unobserved"
+      ],
+      "task_time_records": [],
+      "graph_node": null,
+      "evidence": [
+        {
+          "path": "patterns/lane-objective-anchoring.md",
+          "class": "TEXT_PRESENCE"
+        },
+        {
+          "path": "LESSON-INDEX.md",
+          "class": "ROUTING"
+        },
+        {
+          "path": "tests/test_lane_objective_anchoring.py",
+          "class": "TEXT_PRESENCE"
+        }
+      ],
+      "exception_reason": "Whether a session re-reads its lane card and keeps other lanes' material as labeled references happens inside its turns, which a repository check cannot observe; adoption needs per-turn review.",
+      "review_notes": "Owner report on 2026-12-07 (docs/requirements/2026-12-07-lane-objective-anchoring.owner-requirement.json): sessions, most often GPT chats, took over a neighbouring lane's context. Classified WORKFLOW_ONLY: a static test proves the text and routing only."
     }
   ]
 }

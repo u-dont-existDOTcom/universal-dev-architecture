@@ -822,6 +822,22 @@
       },
       "exact_lists": "rules/rule-graph/enforcement-coverage.v1.json",
       "report_command": "python3 scripts/uda_enforcement_coverage.py report"
+    },
+    {
+      "finding_id": "slice-lane-anchoring-and-github-handoffs-2026-12-07",
+      "finding": "Sessions took over neighbouring lanes' context, and the owner's handoff notes lived on his laptop. The lane rule has an index trigger and text tests; the handoff-note move changes existing WORKFLOW_ONLY text.",
+      "implemented": "Adds one WORKFLOW_ONLY pattern with an index trigger, failure-map entry and text tests, and moves the cross-account handoff notes to GitHub. The legacy baseline, migration backlog and task-time records are unchanged. Work 32706/37194 -> 32706/unmeasured bytes (rendered UTF-8 / historical injected measurement); the source lock and the generated Work contract changed only in the blob identity of root AGENTS.md.",
+      "entry_count": 109,
+      "backlog_count": 79,
+      "identity_counts_by_disposition": {
+        "STRUCTURED_ENFORCED": 9,
+        "STRUCTURED_PARTIAL": 9,
+        "WORKFLOW_ONLY": 19,
+        "LEGACY_UNSTRUCTURED": 70,
+        "NOT_ACTIVE": 2
+      },
+      "exact_lists": "rules/rule-graph/enforcement-coverage.v1.json",
+      "report_command": "python3 scripts/uda_enforcement_coverage.py report"
     }
   ],
   "learning_state_at_merge": [

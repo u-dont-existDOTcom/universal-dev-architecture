@@ -62,5 +62,9 @@
     "No repository rule can force a session that never loaded UDA.",
     "Storing state in Git does not make it current; the session that changes it must update it.",
     "The local handoff folder is reachable only from sessions with access to the owner's laptop; the Git copy is the store that does not depend on the laptop."
-  ]
+  ],
+  "superseded_in_part_by": {
+    "requirement_id": "2026-12-07-handoff-notes-in-github",
+    "part": "where the handoff notes live: a folder in a private GitHub repository replaces the owner's local handoff folder"
+  }
 }
