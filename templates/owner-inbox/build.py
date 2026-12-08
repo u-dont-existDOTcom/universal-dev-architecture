@@ -9,7 +9,7 @@ import re
 import subprocess
 
 
-CORE_VERSION = "1.0.0"
+CORE_VERSION = "1.1.0"
 TOKEN = re.compile(r"@@INBOX:([^@\r\n]+)@@")
 SECTION = re.compile(r"^/\* inbox: ([^\r\n]+) \*/\n", re.MULTILINE)
 DEFAULT_SLOTS = {
