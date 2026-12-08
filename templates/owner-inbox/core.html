@@ -1,4 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>@@INBOX:title@@</title>
+<meta name="claude:search" content="A private inbox where one person reads an assistant's questions and answers and replies to them. Questions are numbered cards with options to choose, a reply box for each part and a button that copies all chosen answers as one line; other tabs hold a priority list that can be reordered, unread answers, comment drafts and an archive. A narrow single-column page with a coloured stripe on each card. Also called a decision inbox, review queue or owner questions page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <meta name="owner-inbox-core" content="@@INBOX:version@@">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,6 +131,8 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 .prio li.done { border-left-color: var(--line); opacity: .8; }
 .prio-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 </style>
+</head>
+<body>
 <div class="wrap">
   <header>
     <h1>@@INBOX:title@@</h1>
@@ -204,6 +213,12 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
   }
 
   function str(v) { return typeof v === "string" ? v : ""; }
+
+  // A question's number, saved as text ("474") or as a number (474); anything else reads as no number.
+  function questionNumber(it) {
+    var v = it.num;
+    return typeof v === "number" && isFinite(v) ? String(v) : str(v);
+  }
 
   function when(iso) {
     var s = str(iso);
@@ -299,8 +314,9 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
   function pill(it) {
     var kind = str(it.kind), status = str(it.status), id = it._id;
     if (kind === "question") {
-      if (status !== "open") return el("span", "pill done", "Decided");
-      return el("span", "pill", "Question " + str(it.num) + (choices[id] ? " · you chose " + str(choices[id].choice) : ""));
+      var n = questionNumber(it);
+      if (status !== "open") return el("span", "pill done", "Decided" + (n ? " · question " + n : ""));
+      return el("span", "pill", "Question" + (n ? " " + n : "") + (choices[id] ? " · you chose " + str(choices[id].choice) : ""));
     }
     if (kind === "todo") {
       var t = todoState(id);
@@ -680,7 +696,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 
 @@INBOX:answer_copy_notes@@  // An "other" choice takes the first line of your newest reply when it reads like choices ("1a 2a 3c 4b").
   function answerFor(it) {
-    var id = it._id, c = choices[id] ? str(choices[id].choice) : "", num = str(it.num);
+    var id = it._id, c = choices[id] ? str(choices[id].choice) : "", num = questionNumber(it);
     if (!c || !num) return "";
     if (c === "defaults") return num + " defaults";
     if (c === "other") {
@@ -696,7 +712,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 
   function answersLine(questions) {
     return questions.filter(function (it) { return it.kind === "question"; })
-      .sort(function (a, b) { return (parseInt(str(a.num), 10) || 0) - (parseInt(str(b.num), 10) || 0); })
+      .sort(function (a, b) { return (parseInt(questionNumber(a), 10) || 0) - (parseInt(questionNumber(b), 10) || 0); })
       .map(answerFor).filter(Boolean).join(" ");
   }
 
@@ -1034,3 +1050,5 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 @@INBOX:watches@@  })();
 })();
 </script>
+</body>
+</html>

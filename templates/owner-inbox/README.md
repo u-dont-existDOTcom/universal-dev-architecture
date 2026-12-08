@@ -21,6 +21,10 @@ python3 templates/owner-inbox/build.py --core templates/owner-inbox --lane /path
 
 The default destination is the lane's `index.html`. Use `--out` to choose another path. Relative output paths are relative to the lane folder. The meta tag and footer show the core's semantic version and the full UDA commit that last changed `templates/owner-inbox/`. Build from the committed core so the version identifies the source used to build the page.
 
+The built page is a whole HTML document, ready to publish as it is: `<!DOCTYPE html>`, the character set, the title, a `claude:search` line describing the page (it names no person and nothing from the record), the viewport line and a base style. Publish the built file itself; don't wrap it. Before core 1.1.0 the build was a fragment that began at `<title>`, and a lane that wrapped it in its own document must drop that step.
+
+A question's `num` may be saved as text (`"474"`) or as a number (`474`). Write it as text. Either form shows on the card, open (`Question 474`) or decided (`Decided · question 474`), and reaches the "Copy my answers" line.
+
 ### Lane extensions
 
 The optional `extensions` object has `inline` and `files` entries. The former maps slot names to short literal fragments. The latter lists files relative to the Inbox folder. For example:

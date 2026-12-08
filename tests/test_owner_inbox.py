@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -9,13 +10,92 @@ import unittest
 
 CORE = Path(__file__).resolve().parents[1] / "templates" / "owner-inbox"
 
+# Draws a built page in Node: a small stand-in for the browser document and for the artifact database, filled from
+# the store given as JSON. Prints what the page shows (pills, the "Copy my answers" line) before and after pressing a
+# "Choose" button.
+PAGE_JS = r"""
+const fs = require('fs');
+const vm = require('vm');
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const setup = JSON.parse(process.argv[2]);
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+if (scripts.length !== 1) throw new Error('expected one script, found ' + scripts.length);
+
+class Element {
+  constructor(tag) {
+    this.tagName = tag; this.nodeType = 1; this.childNodes = []; this.attrs = {}; this.listeners = {};
+    this.style = {}; this.className = ''; this.hidden = false; this.text = '';
+  }
+  get classList() { const self = this; return { add(c) { self.className = (self.className ? self.className + ' ' : '') + c; } }; }
+  get textContent() { return this.text + this.childNodes.map(c => c.textContent).join(''); }
+  set textContent(v) { this.text = String(v); this.childNodes = []; }
+  appendChild(c) { this.childNodes.push(c); return c; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  removeAttribute(k) { delete this.attrs[k]; }
+  addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }
+  contains(n) { return n === this || this.childNodes.some(c => c.nodeType === 1 && c.contains(n)); }
+  focus() {}
+  all() { return [this].concat(...this.childNodes.filter(c => c.nodeType === 1).map(c => c.all())); }
+}
+const byId = {};
+globalThis.document = {
+  activeElement: null,
+  createElement: tag => new Element(tag.toUpperCase()),
+  createTextNode: t => ({ nodeType: 3, textContent: String(t) }),
+  getElementById: id => byId[id] || (byId[id] = new Element('DIV')),
+};
+const store = setup.store, subs = {};
+function snap(name) {
+  const c = store[name] || {};
+  return { docs: Object.keys(c).map(id => ({ id, exists: true, data: () => JSON.parse(JSON.stringify(c[id])) })),
+           metadata: { fromCache: false } };
+}
+const db = {
+  collection: name => ({ onSnapshot(ok) { (subs[name] = subs[name] || []).push(ok); setTimeout(() => ok(snap(name)), 0); } }),
+  doc: path => {
+    const [col, id] = path.split('/');
+    return { set: async data => {
+      (store[col] = store[col] || {})[id] = JSON.parse(JSON.stringify(data));
+      (subs[col] || []).forEach(ok => ok(snap(col)));
+    } };
+  },
+};
+globalThis.window = { claude: { use: async what => (what === 'db' ? db : null) }, addEventListener() {} };
+globalThis.location = { hash: setup.hash };
+vm.runInThisContext(scripts[0]);
+
+const settle = () => new Promise(r => setTimeout(r, 30));
+function seen() {
+  return {
+    pills: byId.list.all().filter(n => /(^| )pill( |$)/.test(n.className)).map(n => n.textContent),
+    copy: byId['copy-line'].textContent,
+    copyShown: !byId.copybar.hidden,
+  };
+}
+(async () => {
+  await settle();
+  const out = { before: seen() };
+  if (setup.choose) {
+    const button = byId.list.all().find(n => n.tagName === 'BUTTON' && n.textContent === 'Choose ' + setup.choose);
+    if (!button) throw new Error('no button: Choose ' + setup.choose);
+    button.listeners.click.forEach(f => f());
+    await settle();
+    out.after = seen();
+  }
+  console.log(JSON.stringify(out));
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value), encoding="utf-8")
 
 
-class OwnerInboxBuildTests(unittest.TestCase):
+class InboxFixture(unittest.TestCase):
+    """A committed copy of the core in a temporary UDA checkout, and a lane folder to build into."""
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -46,6 +126,8 @@ class OwnerInboxBuildTests(unittest.TestCase):
              "--lane", str(self.lane), *args], capture_output=True, text=True,
         )
 
+
+class OwnerInboxBuildTests(InboxFixture):
     def assert_refused(self, message):
         destination = self.lane / "index.html"
         destination.write_bytes(b"keep the existing page")
@@ -63,11 +145,30 @@ class OwnerInboxBuildTests(unittest.TestCase):
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual(page, (self.lane / "again.html").read_bytes())
         text = page.decode("utf-8")
-        self.assertIn(f'<meta name="owner-inbox-core" content="1.0.0+{self.source}">', text)
-        self.assertIn(f"Inbox core 1.0.0+{self.source}</footer>", text)
+        self.assertIn(f'<meta name="owner-inbox-core" content="1.1.0+{self.source}">', text)
+        self.assertIn(f"Inbox core 1.1.0+{self.source}</footer>", text)
         self.assertIn("<title>Demo &amp; Test Inbox</title>", text)
         self.assertIn(f"var DRAFTS_KEY = {json.dumps(self.config['drafts_key'])};", text)
         self.assertNotIn("@@INBOX:", text)
+
+    def test_publishable_whole_document(self):
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = (self.lane / "index.html").read_text(encoding="utf-8")
+        lines = page.split("\n")
+        self.assertEqual(lines[:5], ["<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">',
+                                     "<title>Demo &amp; Test Inbox</title>"])
+        search = re.fullmatch(r'<meta name="claude:search" content="([^"<>&]+)">', lines[5])
+        self.assertIsNotNone(search, lines[5])
+        self.assertLess(len(search[1]), 600)
+        self.assertIn(len(re.findall(r"[.!?](?:\s|$)", search[1])), range(2, 5))
+        self.assertNotIn("Demo", search[1])
+        self.assertTrue(lines[6].startswith('<meta name="viewport" content="width=device-width'), lines[6])
+        self.assertTrue(lines[7].startswith("<style>:root{color-scheme:light;"), lines[7])
+        self.assertEqual(page.count("<head>"), 1)
+        self.assertEqual(page.count("<body>\n"), 1)
+        self.assertLess(page.index("</head>\n<body>\n"), page.index('<div class="wrap">'))
+        self.assertTrue(page.endswith("</script>\n</body>\n</html>\n"))
 
     def test_extensions_in_multiple_positions(self):
         self.config["extensions"] = {
@@ -112,6 +213,51 @@ class OwnerInboxBuildTests(unittest.TestCase):
         self.config["extensions"] = {"files": ["../outside.css"]}
         self.save_config()
         self.assert_refused("extension path must be inside the lane folder")
+
+
+class OwnerInboxPageTests(InboxFixture):
+    """What the built page shows, drawn in Node with a stand-in for the artifact database."""
+
+    def draw(self, store, hash="#questions", choose=None):
+        if not shutil.which("node"):
+            self.skipTest("Node unavailable; the page's behavior tests need it")
+        built = self.build()
+        self.assertEqual(built.returncode, 0, built.stderr)
+        setup = json.dumps({"store": store, "hash": hash, "choose": choose})
+        proc = subprocess.run(["node", "-e", PAGE_JS, str(self.lane / "index.html"), setup],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+
+    @staticmethod
+    def question(num, status="open"):
+        item = {"kind": "question", "status": status, "title": "Invented question", "askedAt": "2026-01-01T00:00:00Z",
+                "options": [{"key": "a", "text": "First", "recommended": True}, {"key": "b", "text": "Second"}]}
+        if num is not None:
+            item["num"] = num
+        return {"items": {"q-invented": item}}
+
+    def test_number_saved_as_number_or_text(self):
+        for num in (480, "480"):
+            with self.subTest(num=num):
+                seen = self.draw(self.question(num), choose="a")
+                self.assertEqual(seen["before"], {"pills": ["Question 480"], "copy": "", "copyShown": False})
+                self.assertEqual(seen["after"], {"pills": ["Question 480 · you chose a"], "copy": "480a",
+                                                 "copyShown": True})
+
+    def test_question_without_a_number(self):
+        for num in (None, True, ""):
+            with self.subTest(num=num):
+                seen = self.draw(self.question(num), choose="a")
+                self.assertEqual(seen["after"], {"pills": ["Question · you chose a"], "copy": "", "copyShown": False})
+
+    def test_decided_question_shows_its_number(self):
+        for num in (474, "474"):
+            with self.subTest(num=num):
+                seen = self.draw(self.question(num, status="decided"), hash="#archive")
+                self.assertEqual(seen["before"]["pills"], ["Decided · question 474"])
+        seen = self.draw(self.question(None, status="decided"), hash="#archive")
+        self.assertEqual(seen["before"]["pills"], ["Decided"])
 
 
 class OwnerInboxSyncTests(unittest.TestCase):
