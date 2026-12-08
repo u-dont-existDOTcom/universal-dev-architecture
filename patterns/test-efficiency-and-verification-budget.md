@@ -98,6 +98,16 @@ The efficient default is cheap local proof during implementation, one narrow con
 
 This rule was promoted from a 2026-09-13 cross-harness benchmark in which green upstream evidence did not prove the downstream consumer behavior.
 
+### When the user can do it and the test cannot
+
+Treat the user's successful run as evidence of what worked for them. On the first conflicting result, use their ordinary action and visible outcome as the acceptance test. An internal step is required only if the task requires that step.
+
+1. Start with the existing working implementation and its normal client entry point. Use an already accessible successful example or replay the unchanged path with a representative input. Preserve the user's role in any approval. Request their help only for evidence you cannot obtain with the access already granted.
+2. Change only what the request requires. Compare the original and candidate with the same input, client context and success question where practical. Reuse the working delivery code. If the original also fails in your test, pause candidate redesign and compare the successful and failing paths up to their first observable difference. Record what remains unknown when a matching replay is unavailable.
+3. Before another retry or alternative implementation, identify the observation that would distinguish the remaining explanations. Report separately what the user observed, what you reproduced and what changed. Once the user confirms the requested outcome, close the test unless a separately required check remains.
+
+For example, a user wants several items delivered together through an action that already works for one. First run the one-item action through the usual client. Then send several through the same path and check that the user can use them after the expected number of interactions. A server receipt can help locate a failure. It cannot establish what the user received. If the single-item action fails only in the test client, another packaging experiment cannot yet distinguish a packaging fault from a client difference.
+
 ### 3. Full relevant suite — checkpoint, not reflex
 
 A full relevant suite is required when repository policy says so, but it belongs at a meaningful checkpoint rather than after every edit.
