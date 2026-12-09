@@ -18,5 +18,9 @@
     "This grants no spending, merge, deployment, account, credential or publication authority.",
     "This does not change the Chat/Work split or internal supervisor routing for OpenAI surfaces.",
     "This does not remove a project's own owner-judgment gates, or the cross-family reasoning check where its trigger holds."
-  ]
+  ],
+  "refined_by": {
+    "requirement_id": "2026-12-09-gpt-reasoning-in-chat",
+    "note": "A Claude session still does its own reasoning. When it wants GPT's reasoning as well, it consults ChatGPT Chat in the app's built-in browser in the same turn and folds the answer into its own conclusion; that is not handing reasoning to a separate chat. It never asks Codex or Work for reasoning."
+  }
 }

@@ -32,7 +32,7 @@ This adapts existing rules; it adds no new theory:
 
 ## Route
 
-This route asks an agent about itself or its own runtime. When a Claude session wants GPT's reasoning on a question, it asks ChatGPT Chat in the app's built-in browser instead, never Codex (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4).
+This route asks an agent about itself or its own runtime. When a Claude session wants GPT's reasoning on a question, it asks ChatGPT Chat in the app's built-in browser instead, never Codex or Work mode (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4).
 
 Consult non-interactively, with the smallest packet that answers the question. The consulted agent's task tools run read-only and get no network unless the question needs it; hosted tools such as web search count as network. Never include credentials or secrets in the packet. Send private material only across a provider boundary already authorized for it (`patterns/cross-family-reasoning-check.md` → **Reviewer**).
 
@@ -42,10 +42,11 @@ For Claude consultations and independent Claude Code checks, create `<neutral-wo
 
 Current bindings (update them when the tools change; `--help` on the installed version is the check):
 
-| Asking agent | Consulted agent | Command shape (inside the required filesystem boundary) |
-|---|---|---|
-| Claude | Codex | `codex exec -s read-only -c web_search="disabled" --ephemeral --ignore-user-config -m <model> -c model_reasoning_effort="<effort>" -C <workspace> -o <answer-file> "<question>" < /dev/null` |
-| Codex | Claude | `(cd <neutral-workspace> && claude -p --safe-mode --model <model> --effort <effort> --tools "" --strict-mcp-config --no-session-persistence "<question>")` |
+| Asking agent | Consulted agent | For | Command shape (inside the required filesystem boundary) |
+|---|---|---|---|
+| Claude | Codex | Questions about Codex's own runtime, configuration or behaviour only | `codex exec -s read-only -c web_search="disabled" --ephemeral --ignore-user-config -m <model> -c model_reasoning_effort="<effort>" -C <workspace> -o <answer-file> "<question>" < /dev/null` |
+| Claude | ChatGPT Chat | GPT reasoning: analysis, a disagreement, a review | The app's built-in browser, Chat mode (not Work); never Codex or Work as a fallback |
+| Codex | Claude | Questions about Claude, or a Claude check | `(cd <neutral-workspace> && claude -p --safe-mode --model <model> --effort <effort> --tools "" --strict-mcp-config --no-session-persistence "<question>")` |
 
 - Use the model and effort the question needs; the routing rules in `patterns/work-model-and-effort-routing.md` apply.
 - Running the consulted agent needs network access and that agent's sign-in. If the asking agent lacks them, a separate authorized agent may consult only if it has the required route and read boundary. If there is no separate executor, or no safe route has both access and the boundary, report the scoped claim as unresolved, hold only actions that depend on the answer, and continue independent work. State the access reason and what remains dependent; do not ask the owner to relay messages or imply that a later executor exists.
