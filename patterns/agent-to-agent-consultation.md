@@ -32,6 +32,8 @@ This adapts existing rules; it adds no new theory:
 
 ## Route
 
+This route asks an agent about itself or its own runtime. When a Claude session wants GPT's reasoning on a question, it asks ChatGPT Chat in the app's built-in browser instead, never Codex (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4).
+
 Consult non-interactively, with the smallest packet that answers the question. The consulted agent's task tools run read-only and get no network unless the question needs it; hosted tools such as web search count as network. Never include credentials or secrets in the packet. Send private material only across a provider boundary already authorized for it (`patterns/cross-family-reasoning-check.md` → **Reviewer**).
 
 For the Codex command below, `-C <workspace>` sets the working root; it does not enforce a filesystem read boundary. `-s read-only` also permits reads outside that root. On a host with private files outside the workspace, run the command only inside an external filesystem sandbox or container that exposes the workspace as its sole readable task-data mount, plus only non-private runtime files and an empty answer-output location. Place `<answer-file>` in that output location. Do not expose the host home, credential stores, or other private paths. If that boundary and the needed sign-in cannot both be provided, the Codex consultation route is unavailable; do not run the command directly on that host.

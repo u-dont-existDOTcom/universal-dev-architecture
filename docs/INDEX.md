@@ -141,7 +141,7 @@ For a reasoning-heavy conclusion that would be costly or hard to undo if wrong a
 
 When a claim about another agent's capabilities, configuration or behavior feeds a decision or a workflow design, or when agents disagree, load `../patterns/agent-to-agent-consultation.md`: scope the claim to its runtime, settle it there, consult the other agent directly instead of having the owner relay messages, and use the consulted agent's own liveness/status surface before treating a slow run as unavailable.
 
-For substantial work on a high-tier model, load `../patterns/delegate-easy-work-to-cheaper-models.md`: delegate easy, well-specified pieces when the allowance saving pays for briefing and checking, and keep work when continuing is cheaper.
+For substantial work on a high-tier model, load `../patterns/delegate-easy-work-to-cheaper-models.md`: delegate easy, well-specified pieces when the allowance saving pays for briefing and checking, and keep work when continuing is cheaper. When a Claude session wants GPT's reasoning, it asks ChatGPT Chat in the app's built-in browser, never Codex or Work mode, which only execute. Owner requirement: `requirements/2026-12-09-gpt-reasoning-in-chat.owner-requirement.json`.
 
 When a session's context has grown well past what a fresh session would need, load `../patterns/fresh-session-advice.md`: tell the owner, with C, F and the saving S, when continuing in a fresh session would save tokens without losing intelligence; recommend it only when the intelligence gate passes, and never let the saving stop work.
 

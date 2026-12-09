@@ -3630,9 +3630,13 @@
         {
           "path": "tests/test_cross_family_reasoning_check.py",
           "class": "TEXT_PRESENCE"
+        },
+        {
+          "path": "tests/test_gpt_reasoning_in_chat.py",
+          "class": "TEXT_PRESENCE"
         }
       ],
-      "review_notes": "Graph resolve executed and dependency closure observed. Existing cross-family tests assert prose and graph fields, not an actual review. Same-family substitutes must remain explicitly unqualified. No exact task-time metadata record maps to this pattern; graph routing and other local admission code are supporting coverage, not structured semantic enforcement.",
+      "review_notes": "Graph resolve executed and dependency closure observed. Existing cross-family tests assert prose and graph fields, not an actual review. Same-family substitutes must remain explicitly unqualified. No exact task-time metadata record maps to this pattern; graph routing and other local admission code are supporting coverage, not structured semantic enforcement. 2026-12-09: GPT reasoning a Claude session wants comes from ChatGPT Chat in the app's built-in browser, never Codex or Work (docs/requirements/2026-12-09-gpt-reasoning-in-chat.owner-requirement.json).",
       "existing_coverage_limits": "Graph expands assurance-lane and independent-evaluation dependencies only. No task-time metadata or semantic receipt implements the central trigger, other-family/data-boundary check, actual blinding, reconciliation, liveness, or unavailable disposition.",
       "migration": {
         "priority": "P1",
@@ -3688,9 +3692,13 @@
         {
           "path": "tests/test_delegate_easy_work_pattern.py",
           "class": "TEXT_PRESENCE"
+        },
+        {
+          "path": "tests/test_gpt_reasoning_in_chat.py",
+          "class": "TEXT_PRESENCE"
         }
       ],
-      "review_notes": "Direct startup import in CLAUDE.md and index routes exist; tests assert text/model bindings. No semantic delegation-decision or result-check admission record exists. Worker prohibition on launching delegates is operative.",
+      "review_notes": "Direct startup import in CLAUDE.md and index routes exist; tests assert text/model bindings. No semantic delegation-decision or result-check admission record exists. Worker prohibition on launching delegates is operative. 2026-12-09: GPT reasoning a Claude session wants comes from ChatGPT Chat in the app's built-in browser, never Codex or Work (docs/requirements/2026-12-09-gpt-reasoning-in-chat.owner-requirement.json).",
       "migration": {
         "priority": "P2",
         "next_step": "Add trigger-bound obligations for cost/brief/check tradeoff, direct Chat capability, authorized provider boundary, lowest sufficient model, matched-trial exclusions, retained supervisor authority, and checked result receipt.",
