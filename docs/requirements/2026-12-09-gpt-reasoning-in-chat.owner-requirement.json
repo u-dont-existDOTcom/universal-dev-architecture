@@ -1,0 +1,53 @@
+{
+  "requirement_id": "2026-12-09-gpt-reasoning-in-chat",
+  "date": "2026-12-09",
+  "source": "Owner message on 2026-12-09 to the Claude session doing the UDA and Mission Control work.",
+  "owner_statement": "make sure that claude doesn't use codex or work mode for reasoning if it wants GPT to do the work, use chatgpt in your app's browser here, because intelligence is worst in codex, a little btter in work, and way better in chat. we use work mod ein general for long range repo execution after chat figures out what needs doing (and claude reviews when it's hard/important)",
+  "problem": "A Claude session that wanted GPT's reasoning sent it to Codex: the cross-family check named the owner's ChatGPT/Codex route for Sol, the consultation pattern's only Claude-to-GPT route is a Codex command, the subscription-CLI preference names the Codex CLI for GPT, and lanes ran their reviews through Codex. In the owner's experience GPT reasons worst there.",
+  "required_behavior": [
+    "When a Claude session wants GPT to reason (plan, decide, diagnose, review work or check reasoning), it asks ChatGPT Chat in the app's built-in browser, never Codex or Work mode.",
+    "Codex and Work only carry out work whose thinking is done: Codex easy pieces, Work long repository runs after Chat has worked out what needs doing.",
+    "Claude reviews the result itself when the work is hard or important.",
+    "When the built-in browser or ChatGPT can't be reached, Claude does the reasoning itself and says so, rather than handing it to Codex or Work."
+  ],
+  "basis": [
+    "The owner's statement above.",
+    "patterns/delegate-easy-work-to-cheaper-models.md (owner rules of 2026-09-29 and 2026-12-02), patterns/cross-family-reasoning-check.md and patterns/agent-to-agent-consultation.md before this change."
+  ],
+  "scope": "Rule 4 and the status of patterns/delegate-easy-work-to-cheaper-models.md; the reviewer binding and route of patterns/cross-family-reasoning-check.md; the route section and table of patterns/agent-to-agent-consultation.md; the Claude-session section and the subscription-CLI preference of patterns/chat-work-execution-routing-threshold.md, with a refinement note on the 2026-10-01 record; LESSON-INDEX.md entries 56 and 59; the docs/INDEX.md route; coverage notes; this record; tests.",
+  "origin": {
+    "classification": "OWNER_REQUIRED",
+    "admission": "OWNER_DIRECT",
+    "owner_outcome": "GPT's thinking for a Claude session happens in ChatGPT Chat; Codex and Work only execute.",
+    "notes": "The fallback when ChatGPT can't be reached (Claude reasons itself and says so) is the assistant's specification. The 2026-12-02 rule that easy execution goes to Codex first is unchanged."
+  },
+  "execution_surfaces": [
+    {
+      "surface": "patterns/delegate-easy-work-to-cheaper-models.md, loaded at Claude Code startup through CLAUDE.md, and the two patterns it points from",
+      "disposition": "PROJECTED"
+    },
+    {
+      "surface": "The UDA and Mission Control workstream",
+      "disposition": "PROJECTED",
+      "note": "Its GPT reviews move from Codex to ChatGPT Chat in the built-in browser."
+    },
+    {
+      "surface": "Other workstreams' Claude sessions",
+      "disposition": "QUEUED",
+      "reason": "Each applies the rule at its next turn after it reloads the pattern."
+    }
+  ],
+  "learning_state_at_merge": [
+    "CAPTURED",
+    "PROMOTED",
+    "PROJECTED"
+  ],
+  "nonclaims": [
+    "A static test proves the rule's text and routing, not that sessions route their reasoning to ChatGPT Chat (WORKFLOW_ONLY).",
+    "No claim is made about which ChatGPT model or setting Chat offers on a given day; the cross-family binding names the current one."
+  ],
+  "refines": {
+    "requirement_id": "2026-10-01-claude-sessions-reason-and-execute",
+    "part": "a Claude session that wants GPT's reasoning consults ChatGPT Chat in the same turn; its own reasoning and conclusions stay its own"
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Status
 
-Current universal pattern. Origin: **OWNER** instruction, 2026-09-29: "the highest intelligence settings/models should farm out the easy work to lower models if easy and quick to do that. so for claude opus max for example it should farm easy stuff out to sonnet or codex if it would save a lot of tokens... codex has fairly high intelligence compared to sonnet while still being cheap (except astra) but sometimes claude is easier to continue in claude etc ... i notice i'm having to give these instructions to each worker". Refined by the **OWNER**, 2026-12-02: "yes use codex for the stuff it can do, avoid using my claude credits for easy work, that should be a uda rule".
+Current universal pattern. Origin: **OWNER** instruction, 2026-09-29: "the highest intelligence settings/models should farm out the easy work to lower models if easy and quick to do that. so for claude opus max for example it should farm easy stuff out to sonnet or codex if it would save a lot of tokens... codex has fairly high intelligence compared to sonnet while still being cheap (except astra) but sometimes claude is easier to continue in claude etc ... i notice i'm having to give these instructions to each worker". Refined by the **OWNER**, 2026-12-02: "yes use codex for the stuff it can do, avoid using my claude credits for easy work, that should be a uda rule". Owner rule, 2026-12-09, on where a Claude session gets GPT's reasoning: "make sure that claude doesn't use codex or work mode for reasoning if it wants GPT to do the work, use chatgpt in your app's browser here, because intelligence is worst in codex, a little btter in work, and way better in chat. we use work mod ein general for long range repo execution after chat figures out what needs doing (and claude reviews when it's hard/important)". Requirement: `docs/requirements/2026-12-09-gpt-reasoning-in-chat.owner-requirement.json`.
 
 ## Problem
 
@@ -40,9 +40,20 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
    - the material may not go to that model or provider;
    - or checking the result would cost about as much as doing it.
 4. **Pick the cheapest sufficient delegate.** Current bindings (update them when models or prices change):
+   - **GPT's reasoning comes from ChatGPT Chat, never Codex or Work (owner, 2026-12-09).** When a Claude session wants GPT to think, for example to plan, decide, diagnose, review work or check reasoning, it asks ChatGPT Chat in the app's built-in browser. In the owner's experience GPT reasons worst in Codex, a little better in Work and far better in Chat. Codex and Work only carry out work whose thinking is done: Codex the easy pieces in the next binding, and Work the long repository runs after Chat has worked out what needs doing. Claude reviews the result itself when the work is hard or important. When the built-in browser or ChatGPT can't be reached, Claude does the reasoning itself and says so, without calling it a cross-family check; it doesn't hand the reasoning to Codex or Work instead.
    - Inside a Claude session: Codex first, for any easy piece it can do (searching, fetching and collecting data, bulk reading, scripts, mechanical edits, test runs, formatting), run where Codex is installed (for example `codex exec` on a machine the session can reach) at Low or Medium effort. A Sonnet subagent is only for moderate, well-scoped work that needs the session's own tools, skills or files, and a Haiku subagent only for trivial sweeps and extraction that need them; both still spend Claude allowance, so neither is the default for easy work. When Codex can't be reached, say so in the task record and use the cheapest Claude subagent that fits.
-   - Repository code and tests: Codex at the current Sol model, following `patterns/work-model-and-effort-routing.md`: Low or Medium for simple or ordinary work, Sol High only for the ladder's intermediate tier below `GENUINELY_DIFFICULT`, and Sol XHigh first for `GENUINELY_DIFFICULT` work during the active calibration. Don't delegate to GPT-6 Astra; it is expensive, and the Work ladder keeps it as the challenger after a qualified failure.
+   - Repository code and tests whose design is settled: easy, bounded edits go to Codex, and long-range repository execution generally goes to ChatGPT Work after Chat has worked out what needs doing. Difficulty alone doesn't pick the destination, and an unsettled design goes to ChatGPT Chat first. On whichever surface runs it, the effort follows `patterns/work-model-and-effort-routing.md`: Low or Medium for simple or ordinary work, Sol High only for the ladder's intermediate tier below `GENUINELY_DIFFICULT`, and Sol XHigh first for `GENUINELY_DIFFICULT` execution during the active calibration. Don't delegate to GPT-6 Astra; it is expensive, and the Work ladder keeps it as the challenger after a qualified failure.
    - ChatGPT Chat to Work: the ladder in `patterns/work-model-and-effort-routing.md`.
+   - Where GPT work goes, for a Claude session (owner, 2026-12-09):
+
+     | What Claude wants from GPT | Where it goes |
+     |---|---|
+     | Reasoning: a plan, a decision, a diagnosis, a review, a check of reasoning | ChatGPT Chat, in the app's built-in browser |
+     | Easy, bounded execution | Codex |
+     | Long-range repository execution, after Chat has the plan | Generally ChatGPT Work |
+     | A question about Codex's own runtime, configuration or behaviour | Codex (`patterns/agent-to-agent-consultation.md`) |
+     | ChatGPT Chat can't be reached | Claude's own reasoning, not reported as a cross-family check |
+
    - Prefer the provider whose allowance is known to be less constrained. A non-ephemeral Codex run records plan usage in its session `rate_limits` (percent used, window and reset time); Claude Code 2.1.285 has no plan-usage command, so use an owner report or a usage-limit error (reset time).
 5. **Own the result.** The delegating reasoning supervisor checks the result with the check named in the brief: tests, a diff review, or a sample. It fixes small misses or delegates them again, and takes back only the part that needs judgment. It redoes delegated work only when the check fails.
 6. **Delegation adds no authority.** Merge, deployment, spending, access, publication and private-data boundaries stay where they are. A delegate gets only the access its piece needs.
@@ -57,7 +68,7 @@ The authorized reasoning supervisor makes delegation decisions. A Codex/Work wor
 
 ## Requirement-accretion declaration
 
-- Origin: `OWNER` (2026-09-29; Claude sessions send easy work to Codex first, 2026-12-02).
+- Origin: `OWNER` (2026-09-29; Claude sessions send easy work to Codex first, 2026-12-02; GPT's reasoning for a Claude session comes from ChatGPT Chat, never Codex or Work, 2026-12-09).
 - Decision it changes: which model does each piece of a task, and whether top-tier allowance is spent on execution residue.
 - Why the simpler standard is insufficient: the existing routing covers ChatGPT Chat and Work only. Claude reasoning supervisors lacked a cross-provider rule, and top-tier Codex workers lacked an explicit route for candidate subtasks, so the owner repeated the instruction to each worker.
 - Why it is scoped: it applies only when a piece is well-specified and the saving is large. It preserves the existing Chat/Work admission gate and controlled-trial comparison boundary.

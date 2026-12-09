@@ -41,6 +41,7 @@ The Chat/Work split in this pattern is for OpenAI surfaces, where Work/Codex is 
 - It reports to the owner directly, in its replies and on the owner questions page (`patterns/owner-questions-page.md`). Internal supervisor routing (`patterns/runtime-chat-work-authority-admission-and-internal-routing.md`) is for OpenAI workers.
 - Owner-only decisions stay with the owner: spending beyond an existing allowance, merges and deployments a project gates, account and credential changes, external publication, and whatever a project reserves for owner judgment.
 - Where a check calls for another model family (`patterns/cross-family-reasoning-check.md`), the session still runs it.
+- When the session wants GPT's reasoning as well, such as a second view, a cross-family check or a review, it asks ChatGPT Chat in the app's built-in browser itself, in the same turn, and folds the answer into its own conclusion (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4). That is consultation, not handing its reasoning away, and it never goes to Codex or Work.
 
 ### Provider-native subscription CLI before metered model API/gateway
 
@@ -63,6 +64,8 @@ Current provider-native examples include:
 - **Codex CLI** for GPT models/effort levels when its ChatGPT subscription authentication is healthy.
 
 Verify current CLI flags and model availability at execution time; do not treat these examples as permanent product syntax.
+
+For this owner, this preference never sends a Claude session's GPT reasoning to the Codex CLI: that reasoning goes to ChatGPT Chat (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4). The Codex CLI stays for execution and for questions about Codex itself.
 
 Use the provider API/gateway instead when:
 - the provider-native CLI is unavailable or unauthenticated;
