@@ -56,3 +56,22 @@ Lithium is biologically plausible and merits research, but lithium orotate is no
 
 ## Open action
 Ask whether to use Descript's YouTube transcription route. It can transcribe the supplied URL but creates a new project and consumes transcription minutes.
+
+
+## Descript transcription follow-up (2026-12-09)
+
+- User explicitly authorized using Descript to transcribe the video.
+- `mcp__Descript__transcribe_audio_video` was called with the standard YouTube watch URL. It failed before creating a job:
+  - "Media URL validation failed. Media 'recording': The URL returned an HTML page instead of a media file."
+  - Therefore no Descript project/job was created by this attempt and no transcription minutes were consumed.
+- The video metadata reports a duration of 27 minutes 31 seconds, so a successful media import/transcription would use approximately 28 media minutes.
+- `mcp__Descript__open_descript` was called. The Descript import panel is open for the connected drive; it lets the user select a local video/audio file or a file shared in chat. Nothing has yet been uploaded or created. A supported media file is needed; the YouTube watch-page URL is not a direct media file.
+- Product feedback was sent to Descript: clarify in the transcription tool guidance that YouTube watch-page URLs are not accepted as direct media files and explain the upload/import alternative. Feedback receipt ID: `bc59c06e-07ea-4930-bd4a-485f5e1a2d5d`.
+- Current Descript pricing page (checked 2026-12-09) lists monthly media-minute allowances and plan prices:
+  - Free: 60 minutes/month, $0.
+  - Hobbyist: 600 minutes/month; $16/person/month with annual billing or $24 month-to-month.
+  - Creator: 1,800 minutes/month; $24/person/month with annual billing or $35 month-to-month.
+  - Business: 2,400 minutes/month; $50/person/month with annual billing or $65 month-to-month.
+  - Current pricing page says top-ups are available on Creator and Business but does not publish the top-up price there.
+- A separate, older Descript pricing FAQ page lists $2/hour for a permanent increase in monthly transcription hours and $2.50/hour for a one-time boost. That page uses older plan names and may be stale relative to the current plan structure; do not present those add-on prices as confirmed current rates.
+- Distinguish automated media minutes from Descript's separately listed white-glove human transcription service ($2 per audio minute on the older pricing page); that is not the automated transcription route used here.
