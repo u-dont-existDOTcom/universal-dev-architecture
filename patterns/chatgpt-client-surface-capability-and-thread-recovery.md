@@ -49,7 +49,7 @@ Choosing the smallest sufficient configuration, preserving state across handoffs
 
 When the owner asks to find, reopen, recover, or continue a prior Chat or Work thread:
 
-0. if the thread was doing repository work, its pull request (or branch progress file) is the resume record (`patterns/worker-github-publication-and-recovery.md`, "Publish as you go"): continue from its last comment in a fresh thread, giving the old thread's name only as extra context; the steps below are for recovering what the record does not hold;
+0. if the objective is to continue a durable task, rather than to reopen the original conversation itself, the task's record (its pull request, progress file or other durable record: `patterns/worker-github-publication-and-recovery.md`, "Publish as you go") is the resume record: continue from its latest verified checkpoint in a fresh thread, giving the old thread's name only as extra context; the steps below recover what the record does not hold, or a conversation the owner wants reopened itself;
 1. use an exact receipt/source backlink or durable thread locator if one exists;
 2. search every locally available authorized surface index that could contain the thread;
 3. rank exact IDs/URLs/native URIs and durable locators above title-only matches;

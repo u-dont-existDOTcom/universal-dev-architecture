@@ -9875,7 +9875,7 @@
       "behavioral": true,
       "activation_route": {
         "kind": "INDEX_TRIGGER",
-        "detail": "For integration-bound repository workers and the directives that launch them"
+        "detail": "For integration-bound repository workers and the directives that launch them, and for any substantial repository, research, reasoning, review or critique task whose progress or results must survive the session"
       },
       "actors": [
         "reasoning agent",
