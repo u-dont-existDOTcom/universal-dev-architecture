@@ -20,6 +20,7 @@ Apply this pattern when any of the following is true:
 - shell Git publication fails or credentials are unavailable;
 - the coordinator cannot resolve a reported worker commit/branch remotely;
 - a worker directive expects repository integration but does not state the publication destination and completion evidence.
+- a worker task runs longer than one short step in a chat or session that can stop, stall, hit a usage limit, compact, or stop loading.
 
 ## Core invariant
 
@@ -102,6 +103,21 @@ Do not silently recreate a complex commit on a different base if its semantics d
 If neither shell Git nor an authorized API/connector can publish safely, preserve the exact intended output and hashes in the authorized durable checkpoint mechanism under `patterns/durable-write-checkpoints.md`.
 
 Do not ask the owner to copy file contents or manually shuttle routine branch data if another authorized worker/coordinator surface can recover it.
+
+## Publish as you go: the pull request is the resume record
+
+**Problem.** A worker chat (ChatGPT Work, Codex, a Claude session or subagent) that keeps its progress only in its own conversation loses it when that conversation stalls, hits a usage limit, is compacted, or stops loading. Recovery then depends on finding and reopening that exact chat, which can be impossible. Observed 9 December 2026: ChatGPT showed "a temporary limitation prevents loading this chat" on every Work chat of a project. One build had run for 2.5 hours and left no branch and no pull request. Another had unpublished test results. The owner's correction: chats must save their work step by step in GitHub, so nobody needs to know a chat's name to continue it.
+
+**Rule.** For any repository task longer than one short step, and any long research, review or critique task whose result someone will need later (its record is then a committed file in the project's repository, or in the owner's private repository for private material):
+
+1. **Open the record first.** Before other work, open the task's one draft pull request, with a checklist comment listing the task's points and a link to the task's durable source (the task file's path and hash, or the issue). Where a pull request isn't allowed yet, push the branch with a progress file in its place.
+2. **Save each step.** After each point: commit, push, and post one short comment giving the commit, what it did, what was verified (commands and results), and what comes next.
+3. **Nothing that matters lives only in the chat.** Measurements, decisions, partial results and questions go into the pull request, as a comment or a committed file. A question for the owner or coordinator is a comment whose first line is `NEEDS ANSWER`. Private material goes to the owner's private repository, and the public comment links to it without its content.
+4. **Before stopping for any reason** (done, blocked, a limit, a question, the end of a turn): push, and comment where it stopped and the exact next step.
+5. **Resume from the record, not the chat.** A fresh chat or worker is given the pull request (or the task file when no pull request exists yet) and continues from its last comment. The old chat's name or address is optional extra context; recovery must never require it. When a chat stalls or won't load, the coordinator first reads the pull request's last comment, then starts a fresh chat: "continue from <pull request>, last step <comment>", and adds the old chat's name only if it is known.
+6. **Progress that is not in the record does not count.** A coordinator reports a worker's progress from the pull request, not from the chat. A worker that has no pull request or progress comment after its first point is treated as stalled.
+
+Directives must say this explicitly (see "Publication contract in the worker directive"): the record's location, one push and comment per point, and the stop comment.
 
 ## Coordinator reconciliation
 
