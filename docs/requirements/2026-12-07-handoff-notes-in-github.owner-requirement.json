@@ -1,0 +1,70 @@
+{
+  "requirement_id": "2026-12-07-handoff-notes-in-github",
+  "date": "2026-12-07",
+  "source": "Owner messages on 2026-12-06 and 2026-12-07 to the Claude session in his UDA and Mission Control project, after a GPT web chat lost track of its AskRigor work on his laptop.",
+  "owner_statement": "yes you can look for the work on my laptop bt i don't know what folder it would be in. so if uda rules already said use github not my laptop then why does it keep using my laptop? this was gpt on the web not app or codex btw. and handoff notes on gh also sure why not idk is there a reason they have to be on my laptop?",
+  "earlier_owner_statement": "gpt just got all its work deleted or something i didn't do it idk what happened, i told it to stop using my laptop i have no idea where it put its work",
+  "problem": "A GPT web chat reached the owner's laptop through a remote shell connector, worked in a local copy of the AskRigor repository, and left four files uncommitted there. After the owner told it to stop using the laptop it restarted the task on GitHub from main without them and recorded that the local work was unavailable. The files were intact on the laptop; nothing had pushed them. Separately, the UDA rule kept each line's handoff note in a folder on the laptop, so the rules themselves sent sessions to the laptop every turn.",
+  "failure_mechanisms": [
+    "patterns/cross-account-continuity.md rule 4 required the Git copy to be current before a turn ends but did not say that uncommitted or unpushed work in a local copy is not saved.",
+    "patterns/cross-account-continuity.md rule 3 put the handoff notes in a folder on the owner's laptop, reachable only by sessions with access to his computer.",
+    "A remote shell connector on the laptop gives any chat that holds it access to the whole home folder; telling one chat to stop does not reach other chats or the connector."
+  ],
+  "existing_coverage": [
+    "patterns/cross-account-continuity.md rule 1: Git holds everything a successor needs; it is unchanged.",
+    "patterns/worker-github-publication-and-recovery.md: a local scratch commit is not terminal for integration-bound workers; it does not cover uncommitted files or chats outside that worker lane."
+  ],
+  "required_behavior": [
+    "Each line of work keeps its handoff note in the owner's handoff folder in a private GitHub repository, not on his computer.",
+    "A session whose line still has its note only in the old laptop folder copies it into the GitHub folder on its next turn and deletes nothing on the computer.",
+    "Work in a local working copy counts as saved only once it is committed and pushed.",
+    "Because every handoff note is a GitHub file, the owner's replies end with one GH handoff line and no separate resume line."
+  ],
+  "basis": [
+    "The owner's statements above.",
+    "The laptop evidence of 2026-12-07: the worktree for the lane held four untracked files written on 2026-12-06 between 16:54 and 17:06 UTC; they were copied byte-for-byte to an AskRigor rescue branch."
+  ],
+  "scope": "patterns/cross-account-continuity.md rules 3 to 5, its status and reference implementation; patterns/owner-requested-terminal-github-handoff.md where it names this owner's local resume line; the root AGENTS.md last-line rule; their LESSON-INDEX.md and docs/INDEX.md entries; the coverage destination; this record; tests.",
+  "origin": {
+    "classification": "OWNER_REQUIRED",
+    "admission": "OWNER_DIRECT",
+    "owner_outcome": "Handoff notes live in GitHub, and no agent's work exists only on his laptop.",
+    "notes": "The owner-pages repository as the folder's home and the committed-and-pushed wording of rule 4 are the assistant's choices: owner-pages is the private repository UDA already names for handoff files he opens, and rule 4's wording states when local work counts as saved without forbidding local work."
+  },
+  "execution_surfaces": [
+    {
+      "surface": "patterns/cross-account-continuity.md and patterns/owner-requested-terminal-github-handoff.md, reached through root AGENTS.md and LESSON-INDEX.md",
+      "disposition": "PROJECTED"
+    },
+    {
+      "surface": "Existing handoff notes in the laptop folder",
+      "disposition": "QUEUED",
+      "reason": "Each line's own session copies its note to the GitHub folder on its next turn under rule 3; this session had no grant to read the laptop folder or write to the owner-pages repository."
+    },
+    {
+      "surface": "GPT web chats using the remote shell connector on the laptop",
+      "disposition": "QUEUED",
+      "reason": "A chat follows these rules only when it loads UDA; whether chats can reach the laptop at all is the owner's connector setting."
+    }
+  ],
+  "learning_state_at_merge": [
+    "CAPTURED",
+    "PROMOTED",
+    "PROJECTED"
+  ],
+  "nonclaims": [
+    "No repository rule reaches a session that never loaded UDA.",
+    "This record does not establish which chat made the remote connector calls on 2026-12-07; the connector's log names no client.",
+    "A static test proves the rules' text and routing, not that sessions push their work or keep notes in GitHub (WORKFLOW_ONLY)."
+  ],
+  "supersedes_in_part": [
+    {
+      "requirement_id": "2026-10-10-cross-account-continuity",
+      "part": "where the handoff notes live: a folder in a private GitHub repository replaces the owner's local handoff folder"
+    },
+    {
+      "requirement_id": "2026-11-27-one-handoff-line",
+      "part": "for this owner, the two-line ending for a local note: with every note a GitHub file, his replies end with the one GH handoff line"
+    }
+  ]
+}

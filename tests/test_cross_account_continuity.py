@@ -18,7 +18,10 @@ class CrossAccountContinuityTests(unittest.TestCase):
         for phrase in (
             "1. **Git holds everything a successor needs.**",
             "2. **Private state goes in a private repository.**",
-            "3. **One handoff note per line of work, in the owner's local handoff folder.**",
+            "3. **One handoff note per line of work, in the owner's handoff folder in GitHub.**",
+            "The folder is in a private repository of his, not on his computer (owner, 2026-12-07).",
+            "copies it into the GitHub folder on its next turn and works from the GitHub copy; it deletes nothing on the computer",
+            "counts as saved only once it is committed and pushed",
             "4. **Before the turn ends,**",
             "at a path the project's bootstrap or checkpoint names",
             "the current-state checkpoint, open obligations, the owner's decisions in his own words",
@@ -33,7 +36,7 @@ class CrossAccountContinuityTests(unittest.TestCase):
             "what comes next, and any open owner question",
             "which account and session wrote it",
             "a one-line resume instruction that works from any account",
-            "The note points to Git; it does not replace it.",
+            "The note points to the checkpoint and the rest of the Git state; it does not replace them.",
             "adds its note to the folder's index",
             "the Git copy and the handoff note are both current",
             "republishes it from the Git copy",
@@ -47,7 +50,10 @@ class CrossAccountContinuityTests(unittest.TestCase):
         self.assertIn(section, self.pattern)
         universal, example = self.pattern.split(section, 1)
         self.assertNotIn("~/claude-acceptance-transfer/handoffs/", universal)
-        self.assertIn("~/claude-acceptance-transfer/handoffs/", example)
+        self.assertNotIn("owner-pages", universal)
+        # Since 2026-12-07 the folder is in GitHub; the laptop folder is named only as where older notes may remain.
+        self.assertIn("From 2026-12-07 the owner's handoff folder is `handoffs/` in his private `owner-pages` repository", example)
+        self.assertIn("Until 2026-12-07 the folder was `~/claude-acceptance-transfer/handoffs/` on his laptop", example)
         self.assertIn("`README.md` holds the index table", example)
         self.assertIn("Continue my <work name> work:", example)
 
@@ -70,6 +76,16 @@ class CrossAccountContinuityTests(unittest.TestCase):
         self.assertNotIn("LIVE_VERIFIED", data["learning_state_at_merge"])
         self.assertTrue(data["nonclaims"])
         self.assertTrue(all(isinstance(claim, str) and claim.strip() for claim in data["nonclaims"]))
+
+    def test_handoff_notes_in_github_requirement(self) -> None:
+        data = json.loads((ROOT / "docs/requirements/2026-12-07-handoff-notes-in-github.owner-requirement.json").read_text(encoding="utf-8"))
+        self.assertIn("and handoff notes on gh also sure why not idk is there a reason they have to be on my laptop?", data["owner_statement"])
+        self.assertIn("handoff notes on gh also sure why not", self.pattern)
+        self.assertEqual(data["origin"]["classification"], "OWNER_REQUIRED")
+        self.assertNotIn("LIVE_VERIFIED", data["learning_state_at_merge"])
+        for surface in data["execution_surfaces"]:
+            if surface["disposition"] == "QUEUED":
+                self.assertTrue(surface.get("reason", "").strip())
 
     def test_routes(self) -> None:
         index = (ROOT / "LESSON-INDEX.md").read_text(encoding="utf-8")

@@ -1,0 +1,54 @@
+{
+  "requirement_id": "2026-12-07-lane-objective-anchoring",
+  "date": "2026-12-07",
+  "source": "Owner message on 2026-12-07 to the Claude session in his UDA and Mission Control project, with a pasted GPT reply from his AskRigor research-methodology lane.",
+  "owner_statement": "there's also another prob with UDA (or idk if UDA can fix it) but esp with GPT it is often drifting into the wrong context, i think i saw that sometimes also with claude. like it starts thinking it's working on what another lane isworking on",
+  "problem": "Sessions, most often GPT chats, take over a neighbouring lane's objective or organizing example when the two lanes share a method, repository or vocabulary, and write that framing into the lane's files. In the pasted case a general AskRigor methodology lane was organized around the owner's separate KCOR validation project; by the chat's own account a memo, a plan and a pull request description carried the wrong frame and the work was declared complete before the owner caught it.",
+  "failure_mechanisms": [
+    "No rule made a session re-read its lane's objective at turn start or before writing, so the objective lived only in early chat turns.",
+    "Material retrieved from memory, other chats or other branches carried no lane label, and topical similarity was read as membership.",
+    "Writes under the wrong frame became the lane's state for the next session."
+  ],
+  "existing_coverage": [
+    "patterns/codex-supervision-intelligence-routing-and-context-lifecycle.md: logical supervision lanes and chat rollover at contamination boundaries, for Pro supervision chats only.",
+    "patterns/owner-goal-followup-and-requirement-accretion.md: re-binding a follow-up task to the parent owner outcome, at follow-up authoring rather than at each turn and write."
+  ],
+  "required_behavior": [
+    "Each lane's checkpoint or handoff note opens with a lane card: name, objective in the owner's words, coverage, and the neighbouring lanes it is not.",
+    "Sessions re-read the card at each turn start, after compaction or a resume, and before writing the lane's files.",
+    "Material from another lane is labeled with its lane and used only as a reference unless the owner makes it part of this lane.",
+    "After an owner correction, the session fixes what the drift wrote, adds the other lane to the card, names the affected files and withdraws a completion claim made under the wrong frame."
+  ],
+  "basis": [
+    "The owner's statement above.",
+    "The pasted GPT reply, as that chat's own account; the session did not inspect the chat or the files it names."
+  ],
+  "scope": "New patterns/lane-objective-anchoring.md; its LESSON-INDEX.md entry; its coverage entry; the docs/INDEX.md route; this record; tests.",
+  "origin": {
+    "classification": "OWNER_REQUIRED",
+    "admission": "OWNER_DIRECT",
+    "owner_outcome": "Sessions stay on their own lane's work and stop taking over another lane's context.",
+    "notes": "The owner reported the problem and asked whether UDA can fix it. The lane card, the re-anchor points and the write check are the assistant's design (ASSISTANT_INFERENCE), kept to text a session reads, with no new gate, so the owner can reject or change them at merge."
+  },
+  "execution_surfaces": [
+    {
+      "surface": "patterns/lane-objective-anchoring.md, reached through LESSON-INDEX.md",
+      "disposition": "PROJECTED"
+    },
+    {
+      "surface": "Existing lanes' checkpoints and handoff notes",
+      "disposition": "QUEUED",
+      "reason": "Each lane's session writes its card on its next turn after loading the index; this session can't edit other lanes' private files."
+    }
+  ],
+  "learning_state_at_merge": [
+    "CAPTURED",
+    "PROMOTED",
+    "PROJECTED"
+  ],
+  "nonclaims": [
+    "No rule removes drift from a model; this one gives sessions an anchor to check against and a step that catches drift before it is written.",
+    "Chat products' memory and cross-chat reference are outside the repository and unchanged by this rule.",
+    "A static test proves the rule's text and routing, not that sessions stop drifting (WORKFLOW_ONLY)."
+  ]
+}

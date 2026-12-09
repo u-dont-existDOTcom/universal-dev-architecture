@@ -47,5 +47,9 @@
   "supersedes_in_part_also": {
     "requirement_id": "2026-11-03-github-handoff-standing",
     "part": "the form of the line, not its standing activation: when the resume line links the checkpoint, the two are one line"
+  },
+  "superseded_in_part_by": {
+    "requirement_id": "2026-12-07-handoff-notes-in-github",
+    "part": "for this owner, the two-line ending for a local note: with every note a GitHub file, his replies end with the one GH handoff line"
   }
 }
