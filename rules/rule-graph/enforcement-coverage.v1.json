@@ -9533,7 +9533,7 @@
       "behavioral": true,
       "activation_route": {
         "kind": "INDEX_TRIGGER",
-        "detail": "When repeated testing could materially affect task wall time"
+        "detail": "When repeated testing could materially affect task wall time or the user reports the live workflow works while the candidate test fails"
       },
       "actors": [
         "reasoning agent",

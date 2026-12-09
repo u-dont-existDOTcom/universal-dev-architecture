@@ -1,4 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>@@INBOX:title@@</title>
+<meta name="claude:search" content="A private inbox where one person reads an assistant's questions and answers and replies to them. Questions are numbered cards with options to choose, a reply box for each part and a button that copies all chosen answers as one line; other tabs hold a priority list that can be reordered, unread answers, comment drafts and an archive. A narrow single-column page with a coloured stripe on each card. Also called a decision inbox, review queue or owner questions page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <meta name="owner-inbox-core" content="@@INBOX:version@@">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +120,17 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 .next a { color: var(--accent); }
 .prio { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .prio li { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; min-width: 0; }
-.prio .rank { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: right; }
+.prio .side { display: grid; gap: 8px; justify-items: center; align-content: start; }
+.prio .grip { width: 16px; height: 24px; cursor: grab; border-radius: 4px; background-image: radial-gradient(circle, var(--muted) 1.6px, transparent 2px); background-size: 8px 8px; }
+.prio .grip:hover { background-color: var(--quote); }
+.prio .rank { font-family: var(--font-display); font-size: 1.4rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; width: 2.4em; text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 3px 2px; }
+.prio .rank:hover { border-color: var(--accent); }
+.prio .rank:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.prio li[data-dragging] { opacity: .5; }
+.prio li[data-drop] { position: relative; }
+.prio li[data-drop]::before { content: ""; position: absolute; left: -4px; right: -4px; height: 4px; border-radius: 2px; background: var(--accent); }
+.prio li[data-drop="before"]::before { top: -8px; }
+.prio li[data-drop="after"]::before { bottom: -8px; }
 .prio .body { display: grid; gap: 6px; min-width: 0; }
 .prio h2 { margin: 0; font-size: 1.02rem; overflow-wrap: anywhere; }
 .prio .facts { margin: 0; color: var(--muted); font-size: .86rem; }
@@ -121,9 +138,16 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 .prio .suggest { margin: 0; background: var(--todo-soft); border-radius: 8px; padding: 6px 10px; font-size: .9rem; overflow-wrap: anywhere; }
 .prio .moves { display: flex; gap: 6px; flex-wrap: wrap; }
 .prio .moves button { min-width: 44px; min-height: 36px; }
+.prio .moves .remove, .prio .moves .ask { margin-left: auto; }
+.prio .moves .ask { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.removed { display: grid; gap: 6px; }
+.removed ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.removed li { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px dashed var(--line); border-radius: 8px; padding: 6px 10px; overflow-wrap: anywhere; }
 .prio li.done { border-left-color: var(--line); opacity: .8; }
 .prio-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 </style>
+</head>
+<body>
 <div class="wrap">
   <header>
     <h1>@@INBOX:title@@</h1>
@@ -204,6 +228,12 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
   }
 
   function str(v) { return typeof v === "string" ? v : ""; }
+
+  // A question's number, saved as text ("474") or as a number (474); anything else reads as no number.
+  function questionNumber(it) {
+    var v = it.num;
+    return typeof v === "number" && isFinite(v) ? String(v) : str(v);
+  }
 
   function when(iso) {
     var s = str(iso);
@@ -299,8 +329,9 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
   function pill(it) {
     var kind = str(it.kind), status = str(it.status), id = it._id;
     if (kind === "question") {
-      if (status !== "open") return el("span", "pill done", "Decided");
-      return el("span", "pill", "Question " + str(it.num) + (choices[id] ? " · you chose " + str(choices[id].choice) : ""));
+      var n = questionNumber(it);
+      if (status !== "open") return el("span", "pill done", "Decided" + (n ? " · question " + n : ""));
+      return el("span", "pill", "Question" + (n ? " " + n : "") + (choices[id] ? " · you chose " + str(choices[id].choice) : ""));
     }
     if (kind === "todo") {
       var t = todoState(id);
@@ -680,7 +711,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 
 @@INBOX:answer_copy_notes@@  // An "other" choice takes the first line of your newest reply when it reads like choices ("1a 2a 3c 4b").
   function answerFor(it) {
-    var id = it._id, c = choices[id] ? str(choices[id].choice) : "", num = str(it.num);
+    var id = it._id, c = choices[id] ? str(choices[id].choice) : "", num = questionNumber(it);
     if (!c || !num) return "";
     if (c === "defaults") return num + " defaults";
     if (c === "other") {
@@ -696,7 +727,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 
   function answersLine(questions) {
     return questions.filter(function (it) { return it.kind === "question"; })
-      .sort(function (a, b) { return (parseInt(str(a.num), 10) || 0) - (parseInt(str(b.num), 10) || 0); })
+      .sort(function (a, b) { return (parseInt(questionNumber(a), 10) || 0) - (parseInt(questionNumber(b), 10) || 0); })
       .map(answerFor).filter(Boolean).join(" ");
   }
 
@@ -718,15 +749,18 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 
   function sortKey(it) { return str(it.askedAt) || str(it.updatedAt); }
 
-  // Typing is never interrupted: while a text box has focus, new data waits until it loses focus.
+  // Typing is never interrupted: while a text box has focus, new data waits until it loses focus. A card's number box
+  // counts while it holds a number not yet saved.
   function typing() {
     var a = document.activeElement;
-    return !!(a && a.tagName === "TEXTAREA" && listEl.contains(a));
+    return !!(a && listEl.contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.value !== a.defaultValue)));
   }
 
   // The owner's order where he has set one; items he hasn't placed yet follow, in Claude's suggested order.
+  // Cards he removed stay off every open list until Claude closes them or he puts them back.
   function openPriorities() {
-    return priorities.filter(function (p) { return str(p.status) !== "done"; });
+    var removed = removedIds();
+    return priorities.filter(function (p) { return str(p.status) !== "done" && !removed.has(p._id); });
   }
   function bySuggestion(a, b) {
     return (Number(a.suggestedRank) || 999) - (Number(b.suggestedRank) || 999) || str(a.title).localeCompare(str(b.title));
@@ -763,6 +797,11 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
     var locked = orders.priorities && orders.priorities.locked;
     return new Set(Array.isArray(locked) ? locked.filter(function (group) { return str(group); }) : []);
   }
+  // A document saved before the page could remove cards has no "removed": none removed.
+  function removedIds() {
+    var removed = orders.priorities && orders.priorities.removed;
+    return new Set(Array.isArray(removed) ? removed.filter(function (id) { return str(id); }) : []);
+  }
   function priorityBlocks(list, locked) {
     // Gather each locked group where its first open card appears, keeping the members in order.
     var groups = new Map(), blocks = [];
@@ -777,6 +816,55 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
       groups.get(group).push(p);
     });
     return blocks;
+  }
+  function blockOf(blocks, id) {
+    return blocks.findIndex(function (block) { return block.some(function (p) { return p._id === id; }); });
+  }
+  function cardCount(blocks) {
+    return blocks.reduce(function (n, block) { return n + block.length; }, 0);
+  }
+  // A typed number: digits with an optional sign. Anything else, an empty box included, is no number.
+  function typedPosition(text) {
+    var t = str(text).trim();
+    return /^[+-]?\d+$/.test(t) ? parseInt(t, 10) : null;
+  }
+  // A card given a number goes as near to it as locked groups allow, clamped to the list, and at least one place that
+  // way: its own locked group moves whole and nothing lands inside another one, as with the arrows. Null: no move.
+  function blocksMovedTo(blocks, id, position) {
+    var from = blockOf(blocks, id);
+    if (from < 0) return null;
+    var block = blocks[from], rest = blocks.slice(0, from).concat(blocks.slice(from + 1));
+    var here = cardCount(blocks.slice(0, from));
+    var offset = block.findIndex(function (p) { return p._id === id; });
+    var want = Math.max(0, Math.min(cardCount(rest), position - 1 - offset));
+    if (want === here) return null;
+    var to = -1, gap = Infinity, count = 0;
+    for (var j = 0; j <= rest.length; j++) {
+      var off = Math.abs(count - want);
+      // Equally near two places: the one nearer where the card was.
+      if ((want > here ? j > from : j < from) && (off < gap || (off === gap && want < here))) { to = j; gap = off; }
+      if (j < rest.length) count += rest[j].length;
+    }
+    if (to < 0) return null;
+    rest.splice(to, 0, block);
+    return rest;
+  }
+  // A drop point counted in cards (0 = above the first) snaps to the nearest edge between blocks: never inside a locked group.
+  function blockEdge(blocks, before) {
+    var edge = 0, gap = Infinity, count = 0;
+    for (var j = 0; j <= blocks.length; j++) {
+      if (Math.abs(count - before) < gap) { edge = j; gap = Math.abs(count - before); }
+      if (j < blocks.length) count += blocks[j].length;
+    }
+    return edge;
+  }
+  function blocksDropped(blocks, id, edge) {
+    var from = blockOf(blocks, id);
+    if (from < 0 || edge < 0 || edge > blocks.length || edge === from || edge === from + 1) return null;
+    var out = blocks.slice();
+    var block = out.splice(from, 1)[0];
+    out.splice(edge > from ? edge - 1 : edge, 0, block);
+    return out;
   }
   function priorityNeeds(p) {
     return Array.isArray(p.needs) ? p.needs.filter(function (id) { return str(id); }) : [];
@@ -793,18 +881,23 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
     }
     return "";
   }
-  var moving = false, orderNote = "";
-  async function saveOrder(before, after, locked, button, okText) {
-    if (moving) return;
+  var moving = false, orderNote = "", dragging = "", removing = {}, showRemoved = false;
+  // Every write carries all three lists: a move keeps the removed cards, a removal keeps the locks. Without a button
+  // (a typed number, a drag) a failed save says so above the list, which is redrawn as it was.
+  async function saveOrder(before, after, locked, button, okText, removed) {
+    if (moving) { if (!button) render(); return false; }
     var previous = orders.priorities;
-    var data = { ids: after.map(function (p) { return p._id; }), locked: Array.from(locked) };
+    var data = { ids: after.map(function (p) { return p._id; }), locked: Array.from(locked), removed: Array.from(removed || removedIds()) };
     moving = true;
     try {
       if (await write("order/priorities", data, button, okText)) {
         if (orders.priorities === previous) orders.priorities = data;
         orderNote = dependencyNote(before, after);
         render();
+        return true;
       }
+      if (!button) { orderNote = "Couldn't save that move. Try again."; render(); }
+      return false;
     } finally { moving = false; }
   }
   function movePriority(id, action, button) {
@@ -825,6 +918,62 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
     if (!unlocking) locked.add(group);
     saveOrder(before, priorityBlocks(before, locked).flat(), locked, button, unlocking ? "Unlocked" : "Locked");
   }
+  // Removing is not ordering: the saved order loses only this card, and cards not yet placed stay unplaced. The page
+  // never deletes a priority; Claude reads "removed" and closes the card.
+  async function removePriority(id, button) {
+    var locked = lockedGroups();
+    var before = priorityBlocks(orderedPriorities(), locked).flat();
+    var placed = new Set(orders.priorities && Array.isArray(orders.priorities.ids) ? orders.priorities.ids : []);
+    var removed = removedIds();
+    removed.add(id);
+    delete removing[id];
+    var after = before.filter(function (p) { return p._id !== id && placed.has(p._id); });
+    if (!(await saveOrder(before, after, locked, button, "Removed", removed))) removing[id] = true;
+  }
+  // A card put back goes to the bottom of the list, or to the end of its group when the group is locked.
+  function putBack(p, button) {
+    var locked = lockedGroups();
+    var before = priorityBlocks(orderedPriorities(), locked).flat();
+    var removed = removedIds();
+    removed.delete(p._id);
+    saveOrder(before, priorityBlocks(before.concat([p]), locked).flat(), locked, button, "Put back", removed);
+  }
+  function removedView() {
+    var removed = removedIds(), gone = [];
+    removed.forEach(function (id) {
+      var p = priorities.find(function (q) { return q._id === id; });
+      if (p && str(p.status) !== "done") gone.push(p);
+    });
+    if (!gone.length) return;
+    var box = el("div", "removed");
+    var line = el("p", "hint", gone.length + " removed · ");
+    var toggle = el("button", "quiet", showRemoved ? "Hide" : "Show");
+    toggle.type = "button";
+    toggle.id = "removed-toggle";
+    toggle.setAttribute("aria-expanded", String(showRemoved));
+    toggle.setAttribute("aria-label", (showRemoved ? "Hide" : "Show") + " the " + gone.length + " removed " + (gone.length === 1 ? "card" : "cards"));
+    toggle.addEventListener("click", function () {
+      showRemoved = !showRemoved; render();
+      var t = document.getElementById("removed-toggle"); if (t) t.focus();
+    });
+    line.appendChild(toggle);
+    box.appendChild(line);
+    if (showRemoved) {
+      var ul = el("ul");
+      gone.forEach(function (p) {
+        var li = el("li");
+        li.appendChild(el("span", null, str(p.title) || p._id));
+        var back = el("button", "", "Put back");
+        back.type = "button";
+        back.setAttribute("aria-label", "Put back at the bottom: " + str(p.title));
+        back.addEventListener("click", function () { putBack(p, back); });
+        li.appendChild(back);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    listEl.appendChild(box);
+  }
   function priorityView(list, locked) {
     var head = el("div", "prio-head");
     var mineSet = ownOrderSet();
@@ -841,7 +990,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
       head.appendChild(reset);
     }
     listEl.appendChild(head);
-    if (list.length === 0) { listEl.appendChild(el("p", "empty", "Nothing on the list.")); return; }
+    if (list.length === 0) { listEl.appendChild(el("p", "empty", "Nothing on the list.")); removedView(); return; }
     if (orderNote) {
       var note = el("p", "notice", orderNote);
       note.setAttribute("role", "status");
@@ -849,9 +998,89 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
     }
     var titles = new Map(priorities.map(function (p) { return [p._id, str(p.title)]; }));
     var ol = el("ol", "prio");
+    // Dragging: only the grip starts a drag, so a reply box, a link or a button never does. The marker shows where the
+    // card lands; a locked group moves whole and nothing lands inside one.
+    var blocks = priorityBlocks(list, locked), rows = new Map(), overEdge = -1;
+    function clearDrop() { rows.forEach(function (row) { row.removeAttribute("data-drop"); }); }
+    function showDrop(edge) {
+      clearDrop();
+      overEdge = edge;
+      if (!blocksDropped(blocks, dragging, edge)) return;
+      if (edge === 0) rows.get(blocks[0][0]._id).setAttribute("data-drop", "before");
+      else rows.get(blocks[edge - 1][blocks[edge - 1].length - 1]._id).setAttribute("data-drop", "after");
+    }
+    function endDrag() {
+      dragging = ""; overEdge = -1; clearDrop();
+      rows.forEach(function (row) { row.removeAttribute("data-dragging"); });
+    }
+    ol.addEventListener("dragover", function (e) { if (dragging) e.preventDefault(); });
+    ol.addEventListener("dragleave", function (e) {
+      if (dragging && !(e.relatedTarget && ol.contains(e.relatedTarget))) { overEdge = -1; clearDrop(); }
+    });
+    ol.addEventListener("drop", function (e) {
+      if (!dragging) return;
+      e.preventDefault();
+      var after = blocksDropped(blocks, dragging, overEdge);
+      endDrag();
+      if (after) saveOrder(list, after.flat(), locked, null, "Moved"); else if (pending) render();
+    });
     list.forEach(function (p, i) {
       var li = el("li");
-      li.appendChild(el("span", "rank", String(i + 1)));
+      rows.set(p._id, li);
+      var side = el("div", "side");
+      var grip = el("span", "grip");
+      grip.draggable = true;
+      grip.title = "Drag to move";
+      grip.setAttribute("aria-hidden", "true");
+      grip.addEventListener("dragstart", function (e) {
+        dragging = p._id; overEdge = -1;
+        li.setAttribute("data-dragging", "true");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", str(p.title));
+          if (e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(li, 24, 24);
+        }
+      });
+      grip.addEventListener("dragend", function () {
+        if (!dragging) return;
+        endDrag();
+        if (pending) render();
+      });
+      li.addEventListener("dragover", function (e) {
+        if (!dragging) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        var r = li.getBoundingClientRect();
+        showDrop(blockEdge(blocks, i + (e.clientY > r.top + r.height / 2 ? 1 : 0)));
+      });
+      side.appendChild(grip);
+      // The number is a box: type a new one and press Enter, or leave the box, to move the card there in one save.
+      var pos = el("input", "rank");
+      pos.type = "text";
+      pos.id = "pos-" + p._id;
+      pos.defaultValue = String(i + 1);
+      pos.value = String(i + 1);
+      pos.title = "Type a number and press Enter to move this card";
+      pos.setAttribute("inputmode", "numeric");
+      pos.setAttribute("autocomplete", "off");
+      pos.setAttribute("aria-label", "Number " + (i + 1) + " of " + list.length + ", " + str(p.title) + ": type a new number and press Enter to move it");
+      var placed = false;
+      function place() {
+        if (placed) return;
+        var at = typedPosition(pos.value), locks = lockedGroups(), now = priorityBlocks(orderedPriorities(), locks);
+        var moved = at === null ? null : blocksMovedTo(now, p._id, at);
+        if (!moved) { pos.value = String(i + 1); return; }
+        placed = true; // leaving the box below fires "change" again; this box is redrawn when the save ends
+        pos.blur();
+        saveOrder(now.flat(), moved.flat(), locks, null, "Moved");
+      }
+      pos.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); place(); }
+        else if (e.key === "Escape") pos.value = String(i + 1);
+      });
+      pos.addEventListener("change", place);
+      side.appendChild(pos);
+      li.appendChild(side);
       var body = el("div", "body");
       body.appendChild(el("h2", null, str(p.title)));
       var group = str(p.group);
@@ -881,15 +1110,43 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
       var moves = el("div", "moves");
       var atTop = i === 0 || (isLocked && group === str(list[0].group));
       var atBottom = i === list.length - 1 || (isLocked && group === str(list[list.length - 1].group));
-      [["Top", "top", "Move to the top", atTop], ["↑", "up", "Move up one", atTop],
-        ["↓", "down", "Move down one", atBottom], ["Bottom", "bottom", "Move to the bottom", atBottom]].forEach(function (m) {
-        var b = el("button", m[0].length > 1 ? "quiet" : "", m[0]);
+      [["⤒ Top", "top", "Move to the top", atTop], ["↑", "up", "Move up one", atTop],
+        ["↓", "down", "Move down one", atBottom], ["⤓ Bottom", "bottom", "Move to the bottom", atBottom]].forEach(function (m) {
+        var b = el("button", "", m[0]);
         b.type = "button";
         b.setAttribute("aria-label", m[2] + ": " + str(p.title));
         b.disabled = m[3];
         b.addEventListener("click", function () { movePriority(p._id, m[1], b); });
         moves.appendChild(b);
       });
+      if (removing[p._id]) {
+        var ask = el("span", "ask");
+        ask.appendChild(el("span", "notice", "Remove this from your list?"));
+        var yes = el("button", "primary", "Remove");
+        yes.type = "button";
+        yes.id = "remove-yes-" + p._id;
+        yes.setAttribute("aria-label", "Remove " + str(p.title) + " from your list");
+        yes.addEventListener("click", function () { removePriority(p._id, yes); });
+        var keep = el("button", "", "Keep");
+        keep.type = "button";
+        keep.setAttribute("aria-label", "Keep " + str(p.title));
+        keep.addEventListener("click", function () {
+          delete removing[p._id]; render();
+          var t = document.getElementById("remove-" + p._id); if (t) t.focus();
+        });
+        ask.appendChild(yes); ask.appendChild(keep);
+        moves.appendChild(ask);
+      } else {
+        var remove = el("button", "remove", "Remove");
+        remove.type = "button";
+        remove.id = "remove-" + p._id;
+        remove.setAttribute("aria-label", "Remove from your list: " + str(p.title));
+        remove.addEventListener("click", function () {
+          removing[p._id] = true; render();
+          var t = document.getElementById("remove-yes-" + p._id); if (t) t.focus();
+        });
+        moves.appendChild(remove);
+      }
       body.appendChild(moves);
       thread(body, p, "", false);
       composer(body, p);
@@ -897,6 +1154,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
       ol.appendChild(li);
     });
     listEl.appendChild(ol);
+    removedView();
     var done = priorities.filter(function (p) { return str(p.status) === "done"; });
     if (done.length) {
       listEl.appendChild(el("p", "hint", "Done: " + done.map(function (p) { return str(p.title); }).join(" · ")));
@@ -905,7 +1163,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 
 @@INBOX:view_code@@  function render() {
     keepDrafts();
-    if (typing()) { pending = true; return; }
+    if (typing() || dragging) { pending = true; return; }
     pending = false;
     var v = view();
     VIEWS.forEach(function (name) {
@@ -957,7 +1215,7 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
         groups.comments.length + (groups.comments.length === 1 ? " comment to post" : " comments to post") +
 @@INBOX:summary@@        (stale ? " · may be out of date" : "");
     }
-    toolsEl.textContent = v === "priorities" ? "What I work on, in order. Move items with the buttons; your order is saved here at once."
+    toolsEl.textContent = v === "priorities" ? "What I work on, in order. Type a new number in a card's box, drag it by its dotted grip, or use its buttons; your order is saved here at once."
       : v === "questions" ? "Choose an answer here or in chat (for example @@INBOX:question_example@@). To-dos have Done, Help and Delete. Decided questions move to the Archive."
       : v === "answers" ? "Oldest first, each beside what you asked. Mark one read and it moves to the Archive. Reply on any card."
 @@INBOX:tools@@      : v === "comments" ? "Fact-check comments for YouTube videos. Edit each one, press Ready to post, then say “post” in chat."
@@ -1034,3 +1292,5 @@ textarea { width: 100%; min-height: 110px; font: 15px/1.5 var(--font-body); colo
 @@INBOX:watches@@  })();
 })();
 </script>
+</body>
+</html>

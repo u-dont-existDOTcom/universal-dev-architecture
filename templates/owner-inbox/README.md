@@ -21,6 +21,10 @@ python3 templates/owner-inbox/build.py --core templates/owner-inbox --lane /path
 
 The default destination is the lane's `index.html`. Use `--out` to choose another path. Relative output paths are relative to the lane folder. The meta tag and footer show the core's semantic version and the full UDA commit that last changed `templates/owner-inbox/`. Build from the committed core so the version identifies the source used to build the page.
 
+The built page is a whole HTML document, ready to publish as it is: `<!DOCTYPE html>`, the character set, the title, a `claude:search` line describing the page (it names no person and nothing from the record), the viewport line and a base style. Publish the built file itself; don't wrap it. Before core 1.1.0 the build was a fragment that began at `<title>`, and a lane that wrapped it in its own document must drop that step.
+
+A question's `num` may be saved as text (`"474"`) or as a number (`474`). Write it as text. Either form shows on the card, open (`Question 474`) or decided (`Decided · question 474`), and reaches the "Copy my answers" line.
+
 ### Lane extensions
 
 The optional `extensions` object has `inline` and `files` entries. The former maps slot names to short literal fragments. The latter lists files relative to the Inbox folder. For example:
@@ -65,7 +69,11 @@ A multipart question lists every option of every part in `options`, keyed `1a`, 
 
 `priorities/<id>` has `title`, `why`, `facts`, `suggestedRank`, `suggestion`, `status` (`open` or `done`), `links`, `updatedAt`, and optional `group` and `needs`. Keep it current each turn. Add new work, mark finished work done, and explain suggested moves or grouping in `suggestion`. Use `needs` for the IDs of prerequisites and explain dependencies in `facts`. Refer to work by name in owner-facing text.
 
-The page writes `order/priorities` with `ids`, `locked` and `at`. Work from the top of the owner's order and use `suggestion` to propose changes. A group lock keeps its cards together and inserts new group members with the rest of the group. Priority replies use `replies/<priorityId>--<ms>`.
+The page writes `order/priorities` with `ids`, `locked`, `removed` and `at`, all three lists on every write. A document saved before core 1.2.0 has no `removed` and reads as none removed. Work from the top of the owner's order and use `suggestion` to propose changes. A group lock keeps its cards together and inserts new group members with the rest of the group. Priority replies use `replies/<priorityId>--<ms>`.
+
+The owner moves a card with its buttons (`⤒ Top`, `↑`, `↓`, `⤓ Bottom`), by typing a new number in its number box, or by dragging its grip. Each move is one save, and a locked group moves whole. `Remove`, after an inline confirmation, adds the card's ID to `removed`: the card leaves the list and its count, and the page never deletes a priority document. Under the list, "N removed · Show" lists the removed cards that are still open, each with `Put back`, which takes the ID out of `removed` and places the card at the bottom (at the end of its group when the group is locked).
+
+Each turn, read `order/priorities.removed`. Close each listed card that is still open: set its `status` to `done` and, if the owner gave a reason (a reply on the card or in chat), put it in the card's `facts`. Never re-open a removed card without the owner's word. Re-opening one does not bring it back while its ID stays in `removed`; the owner's `Put back` does.
 
 ## Sync an artifact
 
