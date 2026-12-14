@@ -49,5 +49,9 @@
   "refines": {
     "requirement_id": "2026-10-01-claude-sessions-reason-and-execute",
     "part": "a Claude session that wants GPT's reasoning consults ChatGPT Chat in the same turn; its own reasoning and conclusions stay its own"
+  },
+  "refined_by": {
+    "requirement_id": "2026-12-14-work-mode-over-codex",
+    "part": "easy execution for a Claude session now goes to ChatGPT Work, and to Codex only when Work can't do it"
   }
 }

@@ -65,7 +65,7 @@ Current provider-native examples include:
 
 Verify current CLI flags and model availability at execution time; do not treat these examples as permanent product syntax.
 
-For this owner, this preference never sends a Claude session's GPT reasoning to the Codex CLI: that reasoning goes to ChatGPT Chat (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4). The Codex CLI stays for execution and for questions about Codex itself.
+For this owner, this preference never sends a Claude session's GPT reasoning to the Codex CLI: that reasoning goes to ChatGPT Chat (owner, 2026-12-09; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4). The Codex CLI stays for execution that ChatGPT Work can't do and for questions about Codex itself (owner, 2026-12-14; `patterns/delegate-easy-work-to-cheaper-models.md`, rule 4).
 
 Use the provider API/gateway instead when:
 - the provider-native CLI is unavailable or unauthenticated;

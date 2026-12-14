@@ -37,23 +37,23 @@ class GptReasoningInChatTests(unittest.TestCase):
         for phrase in (
             "**GPT's reasoning comes from ChatGPT Chat, never Codex or Work (owner, 2026-12-09).**",
             "it asks ChatGPT Chat in the app's built-in browser.",
-            "Codex and Work only carry out work whose thinking is done:",
-            "Work the long repository runs after Chat has worked out what needs doing.",
+            "Codex and Work only carry out work whose thinking is done",
+            "including the long repository runs after Chat has worked out what needs doing",
             "Claude reviews the result itself when the work is hard or important.",
             "Claude does the reasoning itself and says so, without calling it a cross-family check; it doesn't hand the reasoning to Codex or Work instead.",
         ):
             with self.subTest(phrase=phrase[:60]):
                 self.assertIn(phrase, rule4)
-        # The binding comes first in rule 4, before the easy-work-to-Codex binding of 2026-12-02, which stays.
-        self.assertLess(rule4.index("GPT's reasoning comes from ChatGPT Chat"), rule4.index("Inside a Claude session: Codex first"))
+        # The binding comes first in rule 4, before the execution binding (Work first, refined 2026-12-14).
+        self.assertLess(rule4.index("GPT's reasoning comes from ChatGPT Chat"), rule4.index("GPT's execution goes to ChatGPT Work"))
         self.assertIn(f'"{STATEMENT}"', text)
 
     def test_where_gpt_work_goes(self):
         rule4 = read(DELEGATE).split("4. **Pick the cheapest sufficient delegate.**", 1)[1].split("\n5. ", 1)[0]
         for row in (
             "| Reasoning: a plan, a decision, a diagnosis, a review, a check of reasoning | ChatGPT Chat, in the app's built-in browser |",
-            "| Easy, bounded execution | Codex |",
-            "| Long-range repository execution, after Chat has the plan | Generally ChatGPT Work |",
+            "| Easy, bounded execution | ChatGPT Work |",
+            "| Long-range repository execution, after Chat has the plan | ChatGPT Work |",
             "| A question about Codex's own runtime, configuration or behaviour | Codex (`patterns/agent-to-agent-consultation.md`) |",
             "| ChatGPT Chat can't be reached | Claude's own reasoning, not reported as a cross-family check |",
         ):

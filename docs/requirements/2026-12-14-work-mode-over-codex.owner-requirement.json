@@ -1,0 +1,53 @@
+{
+  "requirement_id": "2026-12-14-work-mode-over-codex",
+  "date": "2026-12-14",
+  "source": "Owner message on 2026-12-14 to the Claude session reviewing the AskRigor development workflow.",
+  "owner_statement": "i don't want codex doing anything that GPT work mode can do because work mode is 8x faster and it's also better",
+  "problem": "Rule 4 of the delegation pattern sent a Claude session's easy execution to Codex first, and its destination table routed easy, bounded execution to Codex. In the owner's experience ChatGPT Work is much faster than Codex and does the work better.",
+  "required_behavior": [
+    "Inside a Claude session, GPT execution that ChatGPT Work can do goes to Work, in the app's built-in browser at the lowest sufficient tier, not to Codex.",
+    "Codex gets a piece only when Work can't do it, for example because it needs a machine, local files, local tools or a network that Work can't reach, and the task record says why.",
+    "GPT's reasoning still comes from ChatGPT Chat, never Codex or Work.",
+    "Claude subagents are still not the default for easy work, because Claude allowance is the scarce one."
+  ],
+  "basis": [
+    "The owner's statement above.",
+    "patterns/delegate-easy-work-to-cheaper-models.md (owner rules of 2026-09-29, 2026-12-02 and 2026-12-09) before this change."
+  ],
+  "scope": "Rule 2, rule 4, the status and the accretion declaration of patterns/delegate-easy-work-to-cheaper-models.md; the subscription-CLI preference of patterns/chat-work-execution-routing-threshold.md; LESSON-INDEX.md entry 59; the docs/INDEX.md route; the coverage note; a refinement note on the 2026-12-09 record; this record; tests.",
+  "origin": {
+    "classification": "OWNER_REQUIRED",
+    "admission": "OWNER_DIRECT",
+    "owner_outcome": "A Claude session's GPT execution runs in ChatGPT Work; Codex runs only what Work can't do.",
+    "notes": "Three details are the assistant's specification: Codex as the fallback when Work can't be reached right now, writing the reason in the task record when Codex is used, and checking that a browser message to Work shows as sent before waiting on it."
+  },
+  "execution_surfaces": [
+    {
+      "surface": "patterns/delegate-easy-work-to-cheaper-models.md, loaded at Claude Code startup through CLAUDE.md",
+      "disposition": "PROJECTED"
+    },
+    {
+      "surface": "The AskRigor development workstream",
+      "disposition": "QUEUED",
+      "reason": "Its coordinator session received the same rule on 2026-12-14 and applies it to its own runner."
+    },
+    {
+      "surface": "Other workstreams' Claude sessions",
+      "disposition": "QUEUED",
+      "reason": "Each applies the rule at its next turn after it reloads the pattern."
+    }
+  ],
+  "learning_state_at_merge": [
+    "CAPTURED",
+    "PROMOTED",
+    "PROJECTED"
+  ],
+  "nonclaims": [
+    "A static test proves the rule's text and routing, not that sessions send their execution to Work (WORKFLOW_ONLY).",
+    "No claim is made about Work's speed or quality beyond the owner's own experience."
+  ],
+  "refines": {
+    "requirement_id": "2026-12-09-gpt-reasoning-in-chat",
+    "part": "the 2026-12-02 binding that easy execution goes to Codex first, which that record left unchanged"
+  }
+}
